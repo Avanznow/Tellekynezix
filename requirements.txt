@@ -49,3 +49,4 @@ pyserial==3.5
 matplotlib==3.11.2
 python-dotenv==1.2.3
 neurosity==2.2.0
+substrate-interface==1.8.1
