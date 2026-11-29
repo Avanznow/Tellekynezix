@@ -51,6 +51,7 @@ except ImportError as e:
 
 
 from cloud_api import CloudAPI
+from P2P.solochain_cloud_api import SolochainCloudAPI
 
 from shuffler_api import ShufflerAPI
 
@@ -121,6 +122,42 @@ class BrainwavesBackend(QObject):
             self.fligt_log.insert(0, "Nao failed to stand up.")
         self.flightLogUpdated.emit(self.flight_log)
 
+    def _telemetry_loop(self):
+        """Background worker that submits blockchain/fallback logs without blocking drone control."""
+        while True:
+            device_id, ledger_command = self._telemetry_queue.get()
+            try:
+                self.solochain_bridge.send_telemetry_transaction(device_id=device_id, command=ledger_command)
+            except Exception as e:
+                print(f"[TELEMETRY WORKER ERROR]: {e}")
+            finally:
+                self._telemetry_queue.task_done()
+
+    @Slot(str)
+    def doDroneTAction(self, action):
+        ledger_command = f"MANUAL_{action.upper()}"
+        target_device = "drone_01" if getattr(self, "use_simulated_drone", False) else getattr(self, "connected_hardware_id", "unknown_drone")
+
+        # Fast authorization gate (returns True, False, or "OFFLINE_PASS" without waiting on block inclusion)
+        auth_status = self.solochain_bridge.is_device_authorized(target_device)
+        if auth_status is False:
+            self.flight_log.insert(0, f"[LOCAL HARDWARE LOG] Action blocked. Device '{target_device}' is unauthorized/revoked.")
+            self.flightLogUpdated.emit(self.flight_log)
+            self.logMessage.emit(f"Security Block: Device '{target_device}' is unauthorized.")
+            return
+
+        # Enqueue blockchain/fallback logging asynchronously so real-time drone control is never blocked
+        self._telemetry_queue.put((target_device, ledger_command))
+        self.flight_log.insert(0, f"Queued ledger audit '{ledger_command}'")
+
+        if action in ('up', 'down', 'forward', 'backward', 'left', 'right'):
+            self.enqueueMoveRequested.emit(action)
+        else:
+            self._queue_action(action)
+
+        self.flightLogUpdated.emit(self.flight_log)
+
+
 
 
     def __init__(self):
@@ -146,6 +183,12 @@ class BrainwavesBackend(QObject):
         self.hover_timer.timeout.connect(self.hover_callback)
 
         self.is_flying = False
+
+        self.solochain_bridge = SolochainCloudAPI()
+        self.use_simulated_drone = True # set to True for drone_01 simulation
+        self._telemetry_queue = queue.Queue()
+        self._telemetry_worker = threading.Thread(target=self._telemetry_loop, daemon=True)
+        self._telemetry_worker.start()
 
 
         #Movement clumping
@@ -255,6 +298,13 @@ class BrainwavesBackend(QObject):
     @Slot()
     def readMyMind(self):
         """ Runs the selected model and processes the brainwave data. """
+        target_device = "drone_01" if getattr(self, "use_simulated_drone", False) else getattr(self, "connected_hardware_id", "unknown_drone")
+        if self.solochain_bridge.is_device_authorized(target_device) is False:
+            self.logMessage.emit(f"Capture aborted: Device '{target_device}' is REJECTED on-chain.")
+            self.flight_log.insert(0, f"[SECURITY] Brainwave capture blocked: Unauthorized Device ({target_device}).")
+            self.flightLogUpdated.emit(self.flight_log)
+            return
+
         if self.current_model == "Random Forest":
             if self.current_framework == "PyTorch":
                 prediction = self.run_random_forest_pytorch()
@@ -475,20 +525,6 @@ class BrainwavesBackend(QObject):
         #exicut cmd
         self.doDroneTAction(text)
 
-        
-        
-
-    @Slot(str)
-    def doDroneTAction(self, action):
-        if action in ('up', 'down', 'forward', 'backward', 'left', 'right'):
-            # Clumped in main thread; clumper will enqueue final chunks.
-            self.enqueueMoveRequested.emit(action)
-        else:
-            # Non-movement actions go straight into the queue.
-            self._queue_action(action)
-
-
-
     def _enqueue_move(self, direction: str):
         with self.drone_lock:
             if self.clump_dir is None:
@@ -552,13 +588,22 @@ class BrainwavesBackend(QObject):
         with self.drone_lock:
             try:
                 if action == 'connect':
-                    self.tello.connect(wait_for_state=False)
-                    battery = self.tello.get_battery()
-                    self.connected = True
-                    self.logMessage.emit(f"Connected to Tello Drone (Battery: {battery}%)")
-                    self.flight_log.insert(0, f"Drone connected (Battery: {battery}%)")
-                    self.flightLogUpdated.emit(self.flight_log)
-                    return
+                    if getattr(self, 'use_simulated_drone', False):
+                        self.connected = True
+                        self.logMessage.emit("Connected to Simulated Drone Environment (Identity: drone_01)")
+                        self.flight_log.insert(0, "Simulated drone_01 initialized successfully.")
+                        self.flightLogUpdated.emit(self.flight_log)
+                        self.blockchainStatusChanged.emit("ACTIVE")
+                        return
+                    else:
+                        self.tello.connect(wait_for_state=False)
+                        battery = self.tello.get_battery()
+                        self.connected = True
+                        self.logMessage.emit(f"Connected to Tello Drone (Battery: {battery}%)")
+                        self.flight_log.insert(0, f"Drone connected (Battery: {battery}%)")
+                        self.flightLogUpdated.emit(self.flight_log)
+                        self.blockchainStatusChanged.emit("ACTIVE")
+                        return
                 elif not self.connected:
                     self.logMessage.emit("Drone not connected. Please connect first.")
                     self.flight_log.insert(0, "Command failed: Drone not connected")
@@ -567,6 +612,44 @@ class BrainwavesBackend(QObject):
 
                 def record_action(name, value=None):
                     self.action_log.append((name, value))
+
+                # Simulation mode intercept (prevents physical Tello UDP timeouts when use_simulated_drone=True)
+                if getattr(self, 'use_simulated_drone', False):
+                    if action in ('up', 'down', 'forward', 'backward', 'left', 'right'):
+                        dist = self._movement_distance_override or 30
+                        self.logMessage.emit(f"[SIMULATION] Moving {action}")
+                        self.flight_log.insert(0, f"[SIMULATION] Moving {action} {dist}cm")
+                        record_action(action, dist)
+                    elif action in ('turn_left', 'turn_right'):
+                        direction = "left" if action == 'turn_left' else "right"
+                        self.logMessage.emit(f"[SIMULATION] Rotating {direction}")
+                        self.flight_log.insert(0, f"[SIMULATION] Rotating {direction} 45°")
+                        record_action(action, 45)
+                    elif action in ('flip_forward', 'flip_back', 'flip_left', 'flip_right'):
+                        flip_dir = action.split('_')[-1]
+                        self.logMessage.emit(f"[SIMULATION] Flipping {flip_dir}")
+                        self.flight_log.insert(0, f"[SIMULATION] Flipping {flip_dir}")
+                        record_action(action)
+                    elif action == 'takeoff':
+                        self.logMessage.emit("[SIMULATION] Virtual Takeoff")
+                        self.flight_log.insert(0, "[SIMULATION] Virtual Takeoff Executed")
+                        self.action_log.clear()
+                    elif action == 'land':
+                        self.logMessage.emit("[SIMULATION] Virtual Landing")
+                        self.flight_log.insert(0, "[SIMULATION] Virtual Landing Executed")
+                        self.action_log.clear()
+                    elif action == 'go_home':
+                        self.logMessage.emit("[SIMULATION] Going home")
+                        self.flight_log.insert(0, "[SIMULATION] Going home")
+                    elif action == 'stream':
+                        self.logMessage.emit("[SIMULATION] Camera feed mocked")
+                        self.flight_log.insert(0, "[SIMULATION] Starting camera mock stream")
+                    else:
+                        self.logMessage.emit("Unknown simulated action")
+                        self.flight_log.insert(0, "Unknown simulated action")
+
+                    self.flightLogUpdated.emit(self.flight_log)
+                    return
 
                 # movement actions: distance is normally 30cm,
                 # but can be overridden by the clumper
@@ -1101,6 +1184,22 @@ class BrainwavesBackend(QObject):
                 "Device is offline. Please connect it in the Neurosity app."
             )
 
+    blockchainStatusChanged = Signal(str)
+
+    @Property(str, notify=blockchainStatusChanged)
+    def deviceStatusString(self):
+        if not getattr(self, "connected", False):
+            return "NOT_CONNECTED"
+        target_device = "drone_01" if getattr(self, "use_simulated_drone", False) else getattr(self, "hardware_drone_id", "tello_hardware_unit")
+        if getattr(self, "solochain_bridge", None):
+            auth_status = self.solochain_bridge.is_device_authorized(target_device)
+            if auth_status is True:
+                return "ACTIVE"
+            if auth_status is False:
+                return "REJECTED"
+        return "MOCK_ACTIVE"
+
+
 
 if __name__ == "__main__":
     os.environ["QT_QUICK_CONTROLS_STYLE"] = "Fusion"
@@ -1119,6 +1218,7 @@ if __name__ == "__main__":
     # Queue holds just directions now: e.g. "forward", "left", etc.
     cloud_api = CloudAPI()
     backend = BrainwavesBackend()
+    app.aboutToQuit.connect(backend.solochain_bridge.shutdown)
     developers = DevelopersAPI()
     shuffler_api = ShufflerAPI()
     engine.rootContext().setContextProperty("tabController", tab_controller)
@@ -1132,6 +1232,8 @@ if __name__ == "__main__":
     engine.rootContext().setContextProperty("manualNaoController", manual_nao_controller)
     engine.rootContext().setContextProperty("naoSimulation", nao_simulation)
     engine.rootContext().setContextProperty("droneCameraController", drone_camera_controller)
+    engine.rootContext().setContextProperty("solochainCloudAPI", backend.solochain_bridge)
+
 
     # Load QML
     qml_file = Path(__file__).resolve().parent / "main.qml"
@@ -1143,6 +1245,9 @@ if __name__ == "__main__":
     if engine.rootObjects():
         cloud_api.set_root_object(engine.rootObjects()[0])
         cloud_api.connect_buttons()
+        backend.solochain_bridge.set_root_object(engine.rootObjects()[0])
+        backend.solochain_bridge.connect_signals()
+
     else:
         print("Error: QML not loaded properly.")
 

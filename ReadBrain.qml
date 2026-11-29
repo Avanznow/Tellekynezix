@@ -1,5 +1,5 @@
-// import QtQuick.Dialogs
-// import Qt.labs.platform
+import QtQuick.Dialogs
+import Qt.labs.platform
 import QtQuick 6.5
 import QtQuick.Controls 6.4
 import QtQuick.Layouts 1.15
@@ -12,7 +12,7 @@ Rectangle {
     property string selectedModel: "Random Forest"
     property string currentFramework: "PyTorch"
     property string selectedHeadset: "OpenBCI"
-    property string neurosityStatus: "Signed Out"
+    property string neurosityStatus: "Offline"
     color: "#718399"
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -64,7 +64,6 @@ Rectangle {
                     }
                 }
             }
-
             // Brainwave Image with Transparent Button
             Rectangle {
                 width: parent.width * 0.25
@@ -620,76 +619,110 @@ Rectangle {
                         
                     }
 
-                    //Headset select row
-                    Row{
-                        width: parent.width
-                        height: (parent.height - parent.spacing * 2) / 3
-                        spacing: parent.width * 0.02
+            //Headset select row
+            Row{
+                width: parent.width
+                height: (parent.height - parent.spacing * 2) / 3
+                spacing: parent.width * 0.02
 
-                        Rectangle {
-                            width: (parent.width - parent.spacing ) / 2
-                            height: parent.height
-                            color: "#2d7a4a"
-                            radius: 5
-                            border.color: selectedHeadset === "OpenBCI" ? "yellow" : "#4a9d6f"
-                            border.width: selectedHeadset === "OpenBCI" ? 3 : 1
+                Rectangle {
+                    width: (parent.width - parent.spacing ) / 2
+                    height: parent.height
+                    color: "#2d7a4a"
+                    radius: 5
+                    border.color: selectedHeadset === "OpenBCI" ? "yellow" : "#4a9d6f"
+                    border.width: selectedHeadset === "OpenBCI" ? 3 : 1
 
-                            Text {
-                                text: "OpenBCI"
-                                font.pixelSize: parent.height * 0.3
-                                font.bold: true
-                                color: selectedHeadset === "OpenBCI" ? "yellow" : "white"
-                                anchors.centerIn: parent
-                            }
+                    Text {
+                        text: "OpenBCI"
+                        font.pixelSize: parent.height * 0.3
+                        font.bold: true
+                        color: selectedHeadset === "OpenBCI" ? "yellow" : "white"
+                        anchors.centerIn: parent
+                    }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    selectedHeadset = "OpenBCI"
-                                    backend.setBCISource("openbci")
-                                    
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: (parent.width - parent.spacing ) / 2 
-                            height: parent.height
-                            color: "#2d7a4a"
-                            radius: 5
-                            border.color: selectedHeadset === "Neurosity" ? "yellow" : "#4a9d6f"
-                            border.width: selectedHeadset === "Neurosity" ? 3 : 1
-
-                            Text {
-                                text: "Neurosity(" + neurosityStatus + ")"
-                                font.pixelSize: parent.height * 0.3
-                                font.bold: true
-                                color: selectedHeadset === "Neurosity" ? "yellow" : "white"
-                                anchors.centerIn: parent
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                if (backend.isNeurosityLoggedIn()) {
-                                    deviceDialog.open()
-                                } else {
-                                    loginDialog.open()
-                                }
-                                selectedHeadset = "Neurosity"
-                                // backend.setBCISource("neurosity")
-                                
-                                }
-                            }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            selectedHeadset = "OpenBCI"
+                            backend.setBCISource("openbci")
+                            
                         }
                     }
+                }
+
+                Rectangle {
+                    width: (parent.width - parent.spacing ) / 2 
+                    height: parent.height
+                    color: "#2d7a4a"
+                    radius: 5
+                    border.color: selectedHeadset === "Neurosity" ? "yellow" : "#4a9d6f"
+                    border.width: selectedHeadset === "Neurosity" ? 3 : 1
+
+                    Text {
+                        text: "Neurosity(" + neurosityStatus + ")"
+                        font.pixelSize: parent.height * 0.3
+                        font.bold: true
+                        color: selectedHeadset === "Neurosity" ? "yellow" : "white"
+                        anchors.centerIn: parent
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                        selectedHeadset = "Neurosity"
+                        backend.setBCISource("neurosity")
+                        
+                        }
+                    }
+                }
+
+                    }
+
+
+
                 }
             }          
         }
     }
-
-    // Connect Button - Fixed to bottom left
+    // Device status indicator dynamically anchored directly above the Connect button container
     Rectangle {
+        id: deviceStatusBackground
+        width: connectButtonContainer.width
+        height: connectButtonContainer.height // Increased height to exactly match the Connect button container size
+        color: "#242c4d" // Matches the dark blue color theme of the Connect button and app boxes
+        radius: 4 // Soft corners to match your UI aesthetics
+        
+        // Positioning the background container perfectly above the connect block
+        anchors.bottom: connectButtonContainer.top
+        anchors.horizontalCenter: connectButtonContainer.horizontalCenter
+        anchors.bottomMargin: 8 
+
+        Image {
+            id: deviceStatusIndicator
+            width: parent.width * 0.95 // Expanded layout footprint to maximize the image visibility inside the box
+            height: parent.height * 0.95
+            anchors.centerIn: parent
+            fillMode: Image.PreserveAspectFit
+            
+            // Binds dynamically to the property in GUI5.py
+            source: {
+                if (backend.deviceStatusString === "ACTIVE") {
+                    return "GUI_Pics/active_status.png" 
+                } else if (backend.deviceStatusString === "REJECTED") {
+                    return "GUI_Pics/rejected_status.png"
+                } else {
+                    // Since backend.deviceStatusString is not "ACTIVE" or "REJECTED" 
+                    // (it's likely "NOT_CONNECTED" or empty), it defaults here:
+                    return "GUI_Pics/not_connected_status.png"
+                }
+            }
+        }
+    }
+
+    // Connect Button Fixed to bottom left
+    Rectangle {
+        id: connectButtonContainer
         width: parent.width * 0.06
         height: parent.height * 0.10
         color: "#242c4d"
@@ -706,8 +739,7 @@ Rectangle {
 
         Button {
             anchors.fill: parent
-            background: Item {
-            }
+            background: Item {}
             contentItem: Text {
                 text: "Connect"
                 font.pixelSize: parent.width * 0.15
@@ -761,144 +793,6 @@ Rectangle {
             onClicked: backend.setDataMode("synthetic")
         }
          
-    }
-
-    Dialog {
-        id: loginDialog
-
-        title: "Neurosity Login"
-        modal: true
-        width: 350
-
-        Column {
-            anchors.fill: parent
-            spacing: 10
-            padding: 15
-
-            TextField {
-                id: emailField
-                placeholderText: "Email"
-            }
-
-            TextField {
-                id: passwordField
-                placeholderText: "Password"
-                echoMode: TextInput.Password
-            }
-
-            Label {
-                id: errorLabel
-                color: "red"
-                text: ""
-                wrapMode: Text.WordWrap
-            }
-
-            Button {
-                text: "Login"
-
-                onClicked: {
-                    backend.neurosityLogin(
-                        emailField.text,
-                        passwordField.text
-                    )
-                }
-            }
-
-            Button {
-                text: "Sign Out"
-
-                onClicked: {
-                    backend.neurosityLogout()
-                    emailField.text = ""
-                    passwordField.text = ""
-
-                }
-            }
-
-            Button {
-                text: "Close"
-
-                onClicked: {
-                    loginDialog.close()
-                }
-            }
-
-            Connections {
-                target: backend
-
-                function onLoginSucceeded(devices) {
-                    errorLabel.text = ""
-                    deviceDialog.devices = devices
-                    loginDialog.close()
-                    deviceDialog.open()
-                }
-
-                function onLoginFailed(message) {
-                    errorLabel.text = message
-                }
-            }
-        }
-    }
-
-    Dialog {
-        id: deviceDialog
-
-        title: "Select Neurosity Device"
-        modal: true
-        width: 350
-
-        property var devices: []
-
-        Column {
-            anchors.fill: parent
-            spacing: 10
-            padding: 15
-
-            ComboBox {
-                id: deviceCombo
-                width: 220
-                model: deviceDialog.devices
-            }
-
-            Button {
-                text: "Connect"
-
-                onClicked: {
-                    backend.selectNeurosityDevice(deviceCombo.currentText)
-                }
-
-            }
-
-            Button {
-                text: "Back"
-
-                onClicked: {
-                    deviceDialog.close()
-                    loginDialog.open()
-                }
-            }
-
-            Connections {
-                target: backend
-
-                function onDeviceConnected() {
-                    selectedHeadset = "Neurosity"
-                    backend.setBCISource("neurosity")
-                    deviceDialog.close()
-                }
-
-                function onDeviceOffline(message) {
-                    deviceErrorLabel.text = message
-                }
-            }
-
-            Label {
-                id: deviceErrorLabel
-                color: "red"
-                text: ""
-                wrapMode: Text.WordWrap
-            }
-        }
     }
     
 
