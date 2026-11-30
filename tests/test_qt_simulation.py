@@ -4,6 +4,7 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from pathlib import Path
+import asyncio
 import time
 import unittest
 
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import QApplication
 
 from robot_services.qt_simulation import SimulationController
 from robot_services.simulation import SimulationRobotService
+from robot_services.simulation_rpc import simulation_server
 
 
 class QtSimulationTests(unittest.TestCase):
@@ -51,6 +53,62 @@ class QtSimulationTests(unittest.TestCase):
         self.assertEqual(self.controller.telemetry, {})
         self.controller.connectSimulation()
         self.wait_for(lambda: self.controller.connected and bool(self.controller.telemetry))
+
+    def test_remote_qml_buttons_posture_telemetry_and_connection_loss(self):
+        context = simulation_server(port=0, timeout=3)
+        server = asyncio.run_coroutine_threadsafe(context.__aenter__(), self.controller._loop).result(3)
+        server_open = True
+
+        def stop_server():
+            nonlocal server_open
+            if server_open:
+                asyncio.run_coroutine_threadsafe(context.__aexit__(None, None, None),
+                                                self.controller._loop).result(5)
+                server_open = False
+
+        self.addCleanup(stop_server)
+        view = QQuickView()
+        self.addCleanup(view.close)
+        view.rootContext().setContextProperty("naoSimulation", self.controller)
+        view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "ManualNaoControl.qml")))
+        self.assertEqual(view.status(), QQuickView.Ready, str(view.errors()))
+        root = view.rootObject()
+        root.findChild(QObject, "simulationBackendSelector").setProperty("currentIndex", 1)
+        root.findChild(QObject, "simulationRemotePort").setProperty("text", str(server.sockets[0].getsockname()[1]))
+        connect = root.findChild(QObject, "simulationConnectButton")
+        QMetaObject.invokeMethod(connect, "clicked")
+        self.wait_for(lambda: self.controller.connected and bool(self.controller.telemetry))
+        self.assertTrue(self.controller.remoteSimulation)
+        self.assertTrue(self.controller.canSwitchMotion)
+        stand = root.findChild(QObject, "simulationStandButton")
+        QMetaObject.invokeMethod(stand, "clicked")
+        self.wait_for(lambda: not self.controller.busy and self.controller.posture == "Stand", timeout=5)
+        QMetaObject.invokeMethod(root.findChild(QObject, "simulationSitButton"), "clicked")
+        self.wait_for(lambda: not self.controller.busy and self.controller.posture == "Sit", timeout=5)
+        self.assertEqual(self.controller.motion["sit_amount"], 1)
+        self.assertTrue(self.controller.executeVoiceCommand("walk forward"))
+        self.wait_for(lambda: self.controller.motion["action"] == "forward", timeout=5)
+        self.wait_for(lambda: self.controller.motion["z"] > .03)
+        self.assertTrue(self.controller.executeVoiceCommand("turn left"))
+        self.wait_for(lambda: self.controller.motion["action"] == "turn_left", timeout=5)
+        self.wait_for(lambda: self.controller.motion["heading"] < -1)
+        self.controller.requestMotion("backward")
+        self.wait_for(lambda: self.controller.motion["action"] == "backward", timeout=5)
+        self.controller.stopMotion()
+        self.wait_for(lambda: not self.controller.busy and not self.controller.stopping, timeout=5)
+        stopped = dict(self.controller.motion)
+        QTest.qWait(150)
+        self.app.processEvents()
+        self.assertEqual((stopped["x"], stopped["z"], stopped["heading"]),
+                         (self.controller.motion["x"], self.controller.motion["z"], self.controller.motion["heading"]))
+        self.assertEqual(self.controller.posture, "Stand")
+        stop_server()
+        self.wait_for(lambda: not self.controller.connected and not self.controller.telemetry)
+        self.assertFalse(self.controller.busy)
+        self.assertTrue(self.controller.configureSimulation(False, "", 0))
+        self.controller.connectSimulation()
+        self.wait_for(lambda: self.controller.connected and bool(self.controller.telemetry))
+        self.assertTrue(self.controller.motionSupported)
 
     def test_posture_completion_error_and_busy_recovery(self):
         self.controller.connectSimulation()
@@ -101,17 +159,25 @@ class QtSimulationTests(unittest.TestCase):
         self.assertEqual(root.findChild(QObject, "naoHardwarePort").property("text"), "9559")
         camera = root.findChild(QObject, "naoCameraPanel")
         self.assertIsNotNone(camera)
-        self.assertIsNone(camera.property("cameraController"))
-        for name in ("naoCameraStartButton", "naoCameraStopButton", "naoCameraCaptureButton"):
+        self.assertEqual(camera.property("cameraController"), self.controller.cameraPreview)
+        self.assertFalse(self.controller.cameraPreview.active)
+        self.assertTrue(camera.findChild(QObject, "naoCameraStartButton").property("enabled"))
+        for name in ("naoCameraStopButton", "naoCameraCaptureButton"):
             self.assertFalse(camera.findChild(QObject, name).property("enabled"))
-        tabs = root.findChild(QObject, "naoInformationTabs")
-        self.assertEqual(tabs.property("currentIndex"), 0)
-        tabs.setProperty("currentIndex", 1)
-        self.app.processEvents()
-        self.assertFalse(camera.property("visible"))
-        tabs.setProperty("currentIndex", 0)
+        toggle = root.findChild(QObject, "naoTelemetryToggle")
+        self.assertTrue(toggle.property("checked"))
+        QMetaObject.invokeMethod(toggle, "clicked")
+        toggle.setProperty("checked", True)
         self.app.processEvents()
         self.assertTrue(camera.property("visible"))
+        self.assertTrue(root.findChild(QObject, "naoHardwareConnectionPanel").property("visible"))
+        console = root.findChild(QObject, "simulationConsole")
+        console.setProperty("text", "Layout check")
+        copy = root.findChild(QObject, "simulationConsoleCopy")
+        QMetaObject.invokeMethod(copy, "clicked")
+        self.assertIn("Layout check", self.app.clipboard().text())
+        QMetaObject.invokeMethod(root.findChild(QObject, "simulationConsoleClear"), "clicked")
+        self.assertEqual(console.property("text"), "")
         connect = root.findChild(QObject, "simulationConnectButton")
         stand = root.findChild(QObject, "simulationStandButton")
         sit = root.findChild(QObject, "simulationSitButton")
@@ -141,7 +207,7 @@ class QtSimulationTests(unittest.TestCase):
         QMetaObject.invokeMethod(connect, "clicked")
         self.wait_for(lambda: stand.property("enabled") and bool(self.controller.telemetry))
         self.assertFalse(hardware.property("enabled"))
-        self.assertFalse(camera.findChild(QObject, "naoCameraStartButton").property("enabled"))
+        self.assertTrue(camera.findChild(QObject, "naoCameraStartButton").property("enabled"))
         initial_position = model.property("position")
         self.wait_for(lambda: forward.property("enabled"))
         QMetaObject.invokeMethod(forward, "clicked")

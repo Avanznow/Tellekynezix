@@ -96,3 +96,20 @@ asyncio.run(main())
 For the CLI and JSON Lines export, see [diagnostics](DIAGNOSTICS.md).
 The JSON schema is available for local consumers. The Avatar system bus topic
 and consumer contract are pending.
+
+## Hardware readiness inspection
+
+`QiRobotService.inspect_services() -> dict[str, bool]` resolves ALBattery,
+ALMemory, ALRobotPosture, ALMotion, and ALVideoDevice on an explicitly connected
+session. It calls no control or camera methods. Lookup failures report false
+only if the connection remains confirmed; connection loss raises an error.
+See [readiness checks and first-connection checklist](READINESS.md).
+
+## Opt-in hardware locomotion
+
+The separate `QiMotionService` extends `QiRobotService`. See [hardware movement](MOTION.md)
+for enablement, normalized velocity limits, posture prerequisites, Stop verification,
+and uncertainty handling. Its movement methods return `HardwareMotionState`, not
+simulation scene coordinates. Existing simulation clients continue to receive
+`MotionState`; consumers must not assume these representations share fields or units.
+The GUI and simulation RPC server do not instantiate this hardware adapter.

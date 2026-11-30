@@ -1,0 +1,16 @@
+{
+  "session_id": "synthetic-voice-001",
+  "condition": "synthetic_audio_local_simulation",
+  "microphone_used": false,
+  "physical_robot": false,
+  "pop_os_network_tested": false,
+  "planned_command_trials": 35,
+  "planned_negative_trials": 6,
+  "executed_command_trials": 0,
+  "executed_negative_trials": 0,
+  "status": "blocked",
+  "environment": "Windows-11-10.0.26300-SP0",
+  "seed": 80,
+  "recorded_at_utc": "2026-11-30T03:21:10.274328+00:00",
+  "reason": "Install a Windows English desktop speech recognizer to use voice commands."
+}

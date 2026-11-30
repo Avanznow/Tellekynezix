@@ -1,6 +1,8 @@
 # qi hardware adapter
 
 See the [public service API](API.md) for method signatures and telemetry fields.
+For offline preparation and staged robot access, see the
+[readiness checker and first-connection checklist](READINESS.md).
 
 `QiRobotService` implements the shared `RobotService` interface for connection,
 session status and individual battery snapshots. No qi SDK is imported until
@@ -42,7 +44,8 @@ Constructing/importing the adapter does not connect to a robot.
   `RHand` use unit `ratio`, from 0 (closed) to 1 (open).
   `LHipYawPitch` represents the shared hip actuator.
 - The diagnostics CLI uses read-only mode. The posture API is opt-in with
-  `enable_posture=True`. Walking and turning are outside this adapter's scope.
+  `enable_posture=True`. Walking and turning are outside this adapter's scope; the separate
+  [opt-in QiMotionService](MOTION.md) adds mocked-test locomotion support.
 - `stream_telemetry(interval)` starts with an immediate read, waits at least
   `interval` seconds between reads, and ends when its session is explicitly
   disconnected. Transport errors propagate to the consumer.

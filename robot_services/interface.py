@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 
-from .models import MotionState, PostureResult, RobotStatus, TelemetrySnapshot
+from .models import HardwareMotionState, MotionState, PostureResult, RobotStatus, TelemetrySnapshot
 from .errors import UnsupportedOperationError
 
 
@@ -45,23 +45,24 @@ class RobotService(ABC):
         """Return supported continuous motion names; empty for unsupported backends."""
         return ()
 
-    async def get_motion_state(self) -> MotionState:
-        """Return visual/odometry state only when the backend supports it."""
+    async def get_motion_state(self) -> MotionState | HardwareMotionState:
+        """Return backend-specific visual state or hardware activity; never assume shared units."""
         raise UnsupportedOperationError("Motion state is not supported")
 
-    async def start_motion(self, command: str, speed: float = 0.5) -> MotionState:
+    async def start_motion(self, command: str, speed: float = 0.5) -> MotionState | HardwareMotionState:
         """Start a supported continuous motion at normalized speed 0 < speed <= 1.
 
-        Return after acceptance; motion continues until stopped or disconnected.
+        Return after acceptance; physical motion may continue after transport loss.
         Unsupported backends must not silently emulate physical motion.
         """
         raise UnsupportedOperationError("Continuous motion is not supported")
 
-    async def stop_motion(self) -> MotionState:
+    async def stop_motion(self) -> MotionState | HardwareMotionState:
         """Halt travel/turning, then settle to Stand where supported.
 
-        Position and heading must stay fixed during settling. Stop during a
-        posture transition freezes its pose and marks the posture unknown.
+        Simulation freezes position/heading while settling. Hardware must verify
+        walking inactivity separately; it need not issue a Stand posture and
+        must report failures without claiming a stop or frozen physical pose.
         """
         raise UnsupportedOperationError("Motion stopping is not supported")
 
