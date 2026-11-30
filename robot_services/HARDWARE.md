@@ -1,6 +1,8 @@
 # qi hardware adapter
 
 See the [public service API](API.md) for method signatures and telemetry fields.
+For offline preparation and staged robot access, see the
+[readiness checker and first-connection checklist](READINESS.md).
 
 `QiRobotService` implements the shared `RobotService` interface for connection,
 session status and individual battery snapshots. No qi SDK is imported until
