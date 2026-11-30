@@ -1,4 +1,4 @@
-param([switch]$Check)
+param([switch]$Check, [string]$WaveFile)
 $ErrorActionPreference = 'Stop'
 $recognizer = $null
 try {
@@ -20,7 +20,15 @@ try {
     $builder.Culture = $installed[0].Culture
     $builder.Append($choices)
     $recognizer.LoadGrammar([System.Speech.Recognition.Grammar]::new($builder))
-    $recognizer.SetInputToDefaultAudioDevice()
+    if ($WaveFile) {
+        $resolvedWave = (Resolve-Path -LiteralPath $WaveFile -ErrorAction Stop).Path
+        if ([System.IO.Path]::GetExtension($resolvedWave) -ine '.wav') {
+            throw 'Synthetic-audio tests require an existing WAV file.'
+        }
+        $recognizer.SetInputToWaveFile($resolvedWave)
+    } else {
+        $recognizer.SetInputToDefaultAudioDevice()
+    }
     @{ ready = $true } | ConvertTo-Json -Compress
     $result = $recognizer.Recognize([TimeSpan]::FromSeconds(5))
     if ($null -eq $result) {

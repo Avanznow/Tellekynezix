@@ -1,0 +1,70 @@
+{
+  "session_id": "automated-localhost-003",
+  "recorded_at_utc": "2026-11-30T03:07:32.376529+00:00",
+  "condition": "automated_windows_localhost_camera_on",
+  "execution": "offscreen programmatic QML button activation",
+  "physical_robot": false,
+  "voice_recognition_tested": false,
+  "pop_os_network_tested": false,
+  "python": "3.12.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "qt": "6.11.2",
+  "seed": 80,
+  "commit": "481cd63521ce65be5223acbaa5fcc0fe7a2d9b86",
+  "runner_uncommitted": true,
+  "simulation_backend": "remote_tcp",
+  "trial_count": 35,
+  "planned_trial_count": 35,
+  "correct_by_command": {
+    "walk forward": 5,
+    "walk backward": 5,
+    "turn left": 5,
+    "turn right": 5,
+    "stop": 5,
+    "sit down": 5,
+    "stand up": 5
+  },
+  "scenarios": [
+    {
+      "name": "capture during movement",
+      "outcome": "pass",
+      "error": ""
+    },
+    {
+      "name": "five camera stop/restarts",
+      "outcome": "pass",
+      "error": ""
+    },
+    {
+      "name": "simulation disconnect leaves camera active",
+      "outcome": "pass",
+      "error": ""
+    },
+    {
+      "name": "camera server loss clears preview",
+      "outcome": "pass",
+      "error": ""
+    },
+    {
+      "name": "simulation remains usable after camera loss",
+      "outcome": "pass",
+      "error": ""
+    },
+    {
+      "name": "explicit restart after camera server recovery",
+      "outcome": "pass",
+      "error": ""
+    },
+    {
+      "name": "simulation server loss leaves camera active",
+      "outcome": "pass",
+      "error": ""
+    }
+  ],
+  "fatal_error": null,
+  "continuous_camera_observation_s": 59.094,
+  "maximum_observed_frame_gap_ms": 239.479,
+  "observed_frame_gaps_over_1s": 0,
+  "fps_samples": [],
+  "timing_limitations": "perf_counter to GUI-observed state; polling/Qt scheduling and serialized simulation RPC included; not physical or network-only latency"
+}

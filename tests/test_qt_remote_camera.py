@@ -95,3 +95,16 @@ class QtRemoteCameraTests(unittest.TestCase):
         finally:
             self.loop.call_soon_threadsafe(server.close)
             asyncio.run_coroutine_threadsafe(server.wait_closed(), self.loop).result(3)
+
+    def test_five_rapid_restarts_release_previous_connection(self):
+        # Match the evaluator's default five-frame/s service and 300 ms pause.
+        asyncio.run_coroutine_threadsafe(self.context.__aexit__(None,None,None),self.loop).result(5)
+        self.context=camera_server(port=0,fps=5)
+        server=asyncio.run_coroutine_threadsafe(self.context.__aenter__(),self.loop).result(3)
+        self.controller.configureRemote("127.0.0.1",server.sockets[0].getsockname()[1])
+        self.controller.start();self.wait(lambda:self.controller.hasFrame)
+        for _ in range(5):
+            self.controller.stop()
+            QTest.qWait(300);self.app.processEvents()
+            self.controller.start();self.wait(lambda:self.controller.hasFrame)
+            self.assertTrue(self.controller.active)

@@ -175,11 +175,15 @@ async def camera_server(host="127.0.0.1", port=8766, *, source_factory=Synthetic
                 raise ValueError("Expected FRAME request")
             source = source_factory()
             await source.open()
+            next_frame_at = asyncio.get_running_loop().time()
             while True:
+                await asyncio.sleep(max(0, next_frame_at - asyncio.get_running_loop().time()))
+                if reader.at_eof() or writer.is_closing():
+                    break
                 frame = await source.frame()
                 writer.write(encode_frame(frame))
                 await asyncio.wait_for(writer.drain(), timeout)
-                await asyncio.sleep(1/fps)
+                next_frame_at = asyncio.get_running_loop().time() + 1/fps
                 request = await asyncio.wait_for(reader.readline(), timeout)
                 if not request:
                     break

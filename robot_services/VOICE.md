@@ -68,3 +68,15 @@ Repeat with the remote simulation after confirming the local microphone.
 API references:
 [SpeechRecognitionEngine](https://learn.microsoft.com/en-us/dotnet/api/system.speech.recognition.speechrecognitionengine?view=netframework-4.8)
 and [Recognize](https://learn.microsoft.com/en-us/dotnet/api/system.speech.recognition.speechrecognitionengine.recognize?view=netframework-4.8).
+
+## Explicit synthetic-audio evaluation
+
+The recognizer script accepts an optional `-WaveFile` argument. With that argument
+it uses SetInputToWaveFile; without it the existing Speak Command workflow uses
+the default microphone. The Python `VoiceController.start_wave_test(path)` entry
+point is for evaluation and is not exposed as a GUI slot. Both inputs use the same
+grammar, threshold and command dispatch. `recognitionObserved` reports parsed
+text/confidence for recording; it does not bypass the confidence gate.
+
+See [synthetic-audio evaluation](../docs/evaluation/SYNTHETIC_VOICE.md). Blocked
+runtimes and mocked confidence tests must not be counted as completed audio trials.

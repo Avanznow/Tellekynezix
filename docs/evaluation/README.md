@@ -138,3 +138,49 @@ an independent user study or evidence of general user satisfaction.
 After reviewing the first recorded trials, add timing/event export instrumentation
 if needed. Do not change confidence thresholds or movement timing midway through
 an evaluation session without recording a new condition/version.
+
+## Automated GUI-command runner
+
+`tools/evaluate_manual.py` runs the manual command paths programmatically in an
+isolated offscreen Qt view with localhost TCP simulation and synthetic camera
+servers. It does not control the operator's open GUI, contact Pop!_OS, import the
+physical SDK, open a webcam, or record/recognize speech. Do not pool its results
+with human button trials or voice-recognition accuracy.
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/evaluate_manual.py --output docs/evaluation/results/NEW_SESSION --soak-seconds 300
+```
+
+The output directory must not exist, preserving previous results. Five repetitions
+of seven commands are shuffled using seed 80 by default. Preparation is outside
+scored timing. Programmatic QML button signals exercise the actual controller and
+network service paths but do not test mouse hit targets, human reaction, visual
+quality, or usability. The offscreen rendering environment may differ from the
+interactive desktop. Services share the runner's asynchronous worker on Windows;
+this is a separate condition from the Pop!_OS VM deployment.
+
+The CSV uses `manual_automated` and `automated_windows_localhost_camera_on` to
+identify this condition. Times use a monotonic clock from button invocation to
+the first corresponding change observed in the GUI state, and, where applicable,
+GUI-observed completion. Remote command serialization and Qt polling/scheduling
+are included. In particular, posture updates may not be observable until the
+blocking remote operation completes. These values are not SDK execution-start
+latencies or physical robot response measurements. An eight-second observation
+timeout classifies a trial as unsuccessful; preparation failures remain in the
+CSV with an error note. Continuous-motion trials have no completion time.
+
+The runner also observes new frame sequences for at least the requested duration,
+captures an image while moving, checks five preview Stop/restart cycles, and
+exercises independent connection loss/recovery. Sequence observation detects
+transport/delivery gaps, not actual screen presentation or every dropped camera
+frame. It saves trials.csv, console.log, summary.json, and a capture PNG.
+The summary's frame-gap measurements cover sampled delivery throughout the run;
+intentional stopped periods are excluded where the Qt observer sees the stopped
+state. They are not end-to-end image latency. GUI FPS samples are cumulative
+delivery averages. Real speech and physical NAO operation remain separate tests.
+
+## Synthetic-audio voice runner
+
+See [synthetic-audio speech evaluation](SYNTHETIC_VOICE.md) for an optional 35-command
+and six-negative WAV trial set. This uses genuine recognition when Windows speech
+components are accessible, but does not replace the 35 human spoken trials.

@@ -4,7 +4,9 @@ import json
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+from pathlib import Path
+import tempfile
 
 from PySide6.QtWidgets import QApplication
 
@@ -114,6 +116,38 @@ class VoiceCommandTests(unittest.TestCase):
         voice._read(process)
         self.controller.executeVoiceCommand.assert_not_called()
         self.assertIn("Invalid response", voice.status)
+
+    def test_file_test_validates_input_before_starting_process(self):
+        with self.assertRaises(ValueError):
+            self.controller.voice.start_wave_test("missing.wav")
+        with tempfile.TemporaryDirectory() as folder:
+            bad=Path(folder)/"input.mp3";bad.write_bytes(b"audio")
+            with self.assertRaises(ValueError):
+                self.controller.voice.start_wave_test(bad)
+
+    def test_file_test_passes_explicit_wav_argument_and_default_start_does_not(self):
+        self.controller._connected=True
+        with tempfile.TemporaryDirectory() as folder:
+            wave=Path(folder)/"input.wav";wave.write_bytes(b"RIFF")
+            with patch("robot_services.qt_voice.QProcess") as factory, patch("robot_services.qt_voice.sys.platform","win32"):
+                voice=self.controller.voice
+                voice.start_wave_test(wave)
+                args=factory.return_value.start.call_args.args[1]
+                self.assertEqual(args[-2:],["-WaveFile",str(wave.resolve())])
+                voice.cancel()
+                voice.start()
+                self.assertNotIn("-WaveFile",factory.return_value.start.call_args.args[1])
+                voice.cancel()
+
+    def test_recognition_observer_preserves_actual_confidence_without_bypassing_gate(self):
+        observed=[]
+        self.controller.voice.recognitionObserved.connect(lambda text,confidence:observed.append((text,confidence)))
+        self.controller.executeVoiceCommand=Mock()
+        process=Mock();voice=self.controller.voice;voice._process=process
+        process.readAllStandardOutput.return_value=b'{"text":"turn left","confidence":0.59}\n'
+        voice._read(process)
+        self.assertEqual(observed,[("turn left",.59)])
+        self.controller.executeVoiceCommand.assert_not_called()
 
 
 if __name__ == "__main__":

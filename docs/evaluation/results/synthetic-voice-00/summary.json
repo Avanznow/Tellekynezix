@@ -1,0 +1,26 @@
+{
+  "session_id": "synthetic-voice-00",
+  "condition": "synthetic_audio_local_simulation",
+  "microphone_used": false,
+  "physical_robot": false,
+  "pop_os_network_tested": false,
+  "planned_command_trials": 35,
+  "planned_negative_trials": 6,
+  "executed_command_trials": 35,
+  "executed_negative_trials": 6,
+  "status": "completed",
+  "environment": "Windows-11-10.0.26300-SP0",
+  "seed": 80,
+  "recorded_at_utc": "2026-11-30T03:26:05.114536+00:00",
+  "recognizer": {
+    "culture": "en-US",
+    "available": true
+  },
+  "fatal_error": null,
+  "confidence_threshold": 0.6,
+  "correct_recognition": 35,
+  "correct_action": 35,
+  "false_accepts": 0,
+  "negative_errors": 0,
+  "low_confidence_gate": "Covered by deterministic unit tests; actual WAV confidence is not forced."
+}

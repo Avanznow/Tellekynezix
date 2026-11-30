@@ -14,6 +14,7 @@ MIN_CONFIDENCE = 0.60
 
 class VoiceController(QObject):
     changed = Signal()
+    recognitionObserved = Signal(str, float)
 
     def __init__(self, simulation, parent=None):
         super().__init__(parent)
@@ -48,6 +49,20 @@ class VoiceController(QObject):
 
     @Slot()
     def start(self):
+        self._start()
+
+    def start_wave_test(self, path):
+        """Explicit evaluation entry point, not exposed as a GUI slot.
+
+        Uses the same recognizer grammar, confidence gate and command dispatcher.
+        The recognizer reads this WAV file instead of opening a microphone.
+        """
+        wave = Path(path)
+        if wave.suffix.lower() != ".wav" or not wave.is_file():
+            raise ValueError("An existing WAV file is required")
+        self._start(wave.resolve())
+
+    def _start(self, wave_file=None):
         if self._process is not None:
             return
         if not self._simulation.connected or self._simulation.pending:
@@ -63,7 +78,7 @@ class VoiceController(QObject):
         self._result_received = False
         self._heard = ""
         self._confidence = ""
-        self._status = "Preparing microphone..."
+        self._status = "Preparing audio-file test..." if wave_file else "Preparing microphone..."
         process = QProcess(self)
         self._process = process
         process.readyReadStandardOutput.connect(lambda: self._read(process))
@@ -71,8 +86,11 @@ class VoiceController(QObject):
         process.errorOccurred.connect(lambda *_: self._failed(process))
         program = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) /
                       "System32/WindowsPowerShell/v1.0/powershell.exe")
-        process.start(program, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                                "-File", str(Path(__file__).with_name("recognize_voice.ps1"))])
+        arguments = ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                     "-File", str(Path(__file__).with_name("recognize_voice.ps1"))]
+        if wave_file:
+            arguments.extend(["-WaveFile", str(wave_file)])
+        process.start(program, arguments)
         self._timer.start(15000)
         self.changed.emit()
 
@@ -105,6 +123,7 @@ class VoiceController(QObject):
                             or not isinstance(confidence, (int, float)) or not math.isfinite(confidence)
                             or not 0 <= confidence <= 1):
                         raise ValueError("Invalid recognition result")
+                    self.recognitionObserved.emit(phrase, float(confidence))
                     self._heard = phrase
                     self._confidence = f"{confidence:.0%}" if phrase else ""
                     if not phrase:

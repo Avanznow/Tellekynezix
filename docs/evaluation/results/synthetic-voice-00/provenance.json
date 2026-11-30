@@ -1,0 +1,14 @@
+{
+  "base_commit": "481cd63521ce65be5223acbaa5fcc0fe7a2d9b86",
+  "code_uncommitted_during_run": true,
+  "evidence": "Operator executed the runner in normal Windows PowerShell; files reviewed in the shared repository.",
+  "source_sha256": {
+    "tools/evaluate_voice.py": "2e54e1d72fe1c672b77b2e19abcee0ebe28e5fdf6d98105dda360260cc83d14a",
+    "tools/synthesize_voice.ps1": "1043992cc7a3f3441c07efa0ced9aa1808652336dfbe426a5b5419e6b880df4f",
+    "tools/write_silence.ps1": "d17b9a182ab167207e7e8ffb1955572f457e0cdbe76af2d863beb50a8ee35738",
+    "robot_services/recognize_voice.ps1": "53ea5054eb9b7304931635f1c1c7bfe4af5de77df92f8c644072c9b8198971c2",
+    "robot_services/qt_voice.py": "838e4493c18d303164c06a7d0a7d5dc6036b057ced5523a9152ec27d8027000a"
+  },
+  "verified_trial_rows": 41,
+  "all_trial_wave_hashes_verified": true
+}
