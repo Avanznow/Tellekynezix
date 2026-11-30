@@ -683,6 +683,37 @@ Rectangle {
             }          
         }
     }
+    // Device status indicator dynamically anchored directly above the Connect button container
+    Rectangle {
+        id: deviceStatusBackground
+        width: parent.width * 0.06
+        height: parent.height * 0.10
+        color: "#242c4d"
+        radius: 4
+
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: parent.width * 0.01
+        anchors.bottomMargin: parent.height * 0.1
+
+        Image {
+            id: deviceStatusIndicator
+            width: parent.width * 0.95
+            height: parent.height * 0.95
+            anchors.centerIn: parent
+            fillMode: Image.PreserveAspectFit
+
+            source: {
+                if (backend.deviceStatusString === "ACTIVE") {
+                    return "GUI_Pics/active_status.png"
+                } else if (backend.deviceStatusString === "REJECTED") {
+                    return "GUI_Pics/rejected_status.png"
+                } else {
+                    return "GUI_Pics/not_connected_status.png"
+                }
+            }
+        }
+    }
 
     // Connect Button - Fixed to bottom left
     Rectangle {
