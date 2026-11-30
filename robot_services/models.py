@@ -124,6 +124,20 @@ class MotionState:
 
 
 @dataclass(frozen=True)
+class HardwareMotionState:
+    """SDK activity, not simulation coordinates or proof of balance.
+
+    active=None means no reliable observation. uncertain latches communication
+    or command failures until an explicit, successfully verified Stop.
+    """
+
+    requested_action: str | None = None
+    active: bool | None = None
+    uncertain: bool = False
+    observed_at: datetime | None = None
+
+
+@dataclass(frozen=True)
 class PostureResult:
     """Command outcome; only COMPLETED_VERIFIED confirms the observed posture."""
 
