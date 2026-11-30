@@ -47,3 +47,10 @@ No webcam activation is needed for these tests.
 The displayed frame rate measures frames received by the GUI. It does not
 measure capture-to-display latency. NAO camera acquisition and transport will
 need a separate implementation and evaluation.
+
+## Remote camera source
+
+Camera View also offers Remote NAO camera, with a separate host and port.
+See [remote camera transport and synthetic-frame trial](REMOTE_CAMERA.md).
+This source does not require a simulation connection. The server explicitly
+labels synthetic frames; they are not robot measurements or onboard images.

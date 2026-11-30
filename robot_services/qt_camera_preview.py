@@ -1,9 +1,14 @@
-"""Local webcam and test-video preview for the Manual NAO camera panel."""
+"""Local webcam, test-video and separate remote camera preview for Manual NAO."""
 
 from pathlib import Path
+import json
+import struct
 import time
 
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
+from PySide6.QtNetwork import QTcpSocket
+from .camera_stream import MAX_HEADER, MAX_FRAME, validate_header
+from .qi_service import QiRobotService
 from PySide6.QtGui import QImage
 from PySide6.QtMultimedia import QCamera, QMediaCaptureSession, QMediaDevices, QMediaPlayer, QVideoFrame
 
@@ -19,6 +24,16 @@ class CameraPreviewController(QObject):
         self._player = QMediaPlayer(self)
         self._camera = None
         self._sink = None
+        self._remote_socket = None
+        self._remote_buffer = bytearray()
+        self._remote_header = None
+        self._remote_host, self._remote_port = "127.0.0.1", 8766
+        self._remote_sequence = -1
+        self._remote_source = ""
+        self._remote_wait = QTimer(self)
+        self._remote_wait.setSingleShot(True)
+        self._remote_wait.setInterval(7000)
+        self._remote_wait.timeout.connect(lambda: self._error("Remote camera timed out. Click Start Stream to retry."))
         self._kind = "webcam"
         self._file = QUrl()
         self._active = False
@@ -91,6 +106,9 @@ class CameraPreviewController(QObject):
 
     @Property(str, notify=changed)
     def sourceLabel(self):
+        if self._kind == "remote":
+            label = "Synthetic test frames" if self._remote_source == "synthetic" else "Remote NAO camera"
+            return f"{label}: {self._remote_host}:{self._remote_port}"
         if self._kind == "webcam":
             index = self.selectedCameraIndex
             return "Webcam: " + self._devices[index].description() if index >= 0 else "No webcam selected"
@@ -121,7 +139,7 @@ class CameraPreviewController(QObject):
 
     @Slot(str)
     def chooseSource(self, kind):
-        if kind not in ("webcam", "video"):
+        if kind not in ("webcam", "video", "remote"):
             return
         self.stop()
         self._kind = kind
@@ -167,21 +185,101 @@ class CameraPreviewController(QObject):
                 lambda *_: self._error(camera.errorString()) if self._camera is camera and self._kind == "webcam" else None)
             self._session.setCamera(self._camera)
             self._session.setVideoSink(self._sink)
-        else:
+        elif self._kind == "video":
             self._player.setVideoSink(self._sink)
             self._player.setSource(self._file)
         self._active = True
         self._frames, self._started, self._fps = 0, time.monotonic(), 0.0
         self._status = "Starting preview..."
         self._stats.start()
+        self._startup.setInterval(35000 if self._kind == "remote" else 10000)
         self._startup.start()
         self.changed.emit()
         self.logMessage.emit("Camera preview starting: " + self.sourceLabel)
         if self._kind == "webcam":
             self._camera.start()
-        else:
+        elif self._kind == "video":
             self._player.setPosition(0)
             self._player.play()
+        else:
+            self._start_remote()
+
+    @Slot(str, int, result=bool)
+    def configureRemote(self, host, port):
+        if self._active:
+            return False
+        try:
+            QiRobotService(host, port)  # Validation only; never connects or imports qi.
+        except ValueError as exc:
+            self._status = str(exc)
+            self.changed.emit()
+            return False
+        self._remote_host, self._remote_port = host, port
+        self._remote_source = ""
+        self.changed.emit()
+        return True
+
+    def _start_remote(self):
+        socket = QTcpSocket(self)
+        socket.setReadBufferSize(MAX_FRAME + MAX_HEADER + 4)
+        self._remote_socket = socket
+        self._remote_buffer.clear()
+        self._remote_header = None
+        self._remote_sequence = -1
+        socket.connected.connect(lambda: self._request_remote(socket))
+        socket.readyRead.connect(lambda: self._read_remote(socket))
+        socket.errorOccurred.connect(lambda *_: self._error("Remote camera: " + socket.errorString())
+                if self._remote_socket is socket else None)
+        socket.disconnected.connect(lambda: self._error("Remote camera disconnected. Click Start Stream to retry.")
+                if self._remote_socket is socket else None)
+        self._remote_wait.start()
+        socket.connectToHost(self._remote_host, self._remote_port)
+
+    def _request_remote(self, socket):
+        if self._remote_socket is socket and self._active:
+            socket.write(b"FRAME\n")
+            self._remote_wait.setInterval(30000 if self._remote_sequence < 0 else 7000)
+            self._remote_wait.start()
+
+    def _read_remote(self, socket):
+        if self._remote_socket is not socket or not self._active:
+            return
+        try:
+            self._remote_buffer.extend(bytes(socket.readAll()))
+            if len(self._remote_buffer) > MAX_FRAME + MAX_HEADER + 4:
+                raise ValueError("Remote camera buffer exceeds limit")
+            if self._remote_header is None:
+                if len(self._remote_buffer) < 4:
+                    return
+                length = struct.unpack("!I", self._remote_buffer[:4])[0]
+                if not 1 <= length <= MAX_HEADER:
+                    raise ValueError("Remote camera header exceeds limit")
+                if len(self._remote_buffer) < 4 + length:
+                    return
+                self._remote_header = validate_header(json.loads(self._remote_buffer[4:4+length]))
+                del self._remote_buffer[:4+length]
+            header = self._remote_header
+            if len(self._remote_buffer) < header["size"]:
+                return
+            if len(self._remote_buffer) != header["size"] or header["sequence"] <= self._remote_sequence:
+                raise ValueError("Unexpected or repeated remote camera frame")
+            data = bytes(self._remote_buffer)
+            image = QImage(data, header["width"], header["height"], header["width"]*3,
+                           QImage.Format.Format_RGB888).copy()
+            if image.isNull():
+                raise ValueError("Cannot decode remote RGB frame")
+            self._remote_sequence = header["sequence"]
+            changed_source = self._remote_source != header["source"]
+            self._remote_source = header["source"]
+            self._remote_header = None
+            self._remote_buffer.clear()
+            self._remote_wait.stop()
+            self._sink.setVideoFrame(QVideoFrame(image))
+            if changed_source:
+                self.changed.emit()
+            QTimer.singleShot(0, lambda: self._request_remote(socket))
+        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+            self._error("Remote camera: " + str(exc))
 
     def _frame(self, frame):
         if not self._active or not frame.isValid():
@@ -222,6 +320,13 @@ class CameraPreviewController(QObject):
         self._active = False
         self._stats.stop()
         self._startup.stop()
+        self._remote_wait.stop()
+        socket, self._remote_socket = self._remote_socket, None
+        if socket is not None:
+            socket.abort()
+            socket.deleteLater()
+        self._remote_buffer.clear()
+        self._remote_header = None
         self._player.stop()
         self._player.setSource(QUrl())
         self._player.setVideoSink(None)

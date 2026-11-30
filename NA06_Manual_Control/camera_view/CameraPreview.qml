@@ -43,9 +43,9 @@ Rectangle {
             id: sourceSelector
             objectName: "naoPreviewSource"
             Layout.fillWidth: true
-            model: ["Local webcam", "Test video"]
+            model: ["Local webcam", "Test video", "Remote NAO camera"]
             enabled: !panel.cameraController.active
-            onActivated: panel.cameraController.chooseSource(currentIndex === 0 ? "webcam" : "video")
+            onActivated: panel.cameraController.chooseSource(["webcam", "video", "remote"][currentIndex])
         }
         ComboBox {
             objectName: "naoPreviewCameraSelector"
@@ -63,6 +63,28 @@ Rectangle {
             enabled: !panel.cameraController.active
             Layout.fillWidth: true
             onClicked: videoFile.open()
+        }
+        RowLayout {
+            visible: sourceSelector.currentIndex === 2
+            Layout.fillWidth: true
+            TextField {
+                id: remoteCameraHost
+                objectName: "naoCameraRemoteHost"
+                text: "127.0.0.1"
+                placeholderText: "Camera service host"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                enabled: !panel.cameraController.active
+            }
+            TextField {
+                id: remoteCameraPort
+                objectName: "naoCameraRemotePort"
+                text: "8766"
+                placeholderText: "Port"
+                Layout.preferredWidth: 65
+                validator: IntValidator { bottom: 1; top: 65535 }
+                enabled: !panel.cameraController.active
+            }
         }
         Label {
             Layout.fillWidth: true
@@ -84,7 +106,12 @@ Rectangle {
                 text: "Start Stream"
                 Layout.fillWidth: true
                 enabled: !panel.cameraController.active
-                onClicked: panel.cameraController.start()
+                onClicked: {
+                    if (sourceSelector.currentIndex !== 2 ||
+                        (remoteCameraPort.acceptableInput &&
+                         panel.cameraController.configureRemote(remoteCameraHost.text, Number(remoteCameraPort.text))))
+                        panel.cameraController.start()
+                }
             }
             Button {
                 objectName: "naoCameraStopButton"
