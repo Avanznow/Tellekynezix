@@ -108,3 +108,12 @@ synthetic trial above after deploying the checkpoint.
 
 References: [ALVideoDevice API](https://doc.aldebaran.com/2-8/naoqi/vision/alvideodevice-api.html)
 and [Python image example](https://doc.aldebaran.com/2-8/dev/python/examples/vision/get_image.html).
+
+## Combined integration observation and evaluation
+
+The operator subsequently reported a successful Pop!_OS-to-Windows synthetic
+trial, capture/Stop/restart, server-interruption recovery, and combined remote
+simulation/voice operation. The final screenshot shows preview continuing after
+simulation disconnect. See [the evidence summary](../docs/evaluation/INTEGRATION_RESULTS.md)
+for limits and [the repeatable evaluation protocol](../docs/evaluation/README.md)
+for formal trial recording. These observations do not validate physical NAO video.
