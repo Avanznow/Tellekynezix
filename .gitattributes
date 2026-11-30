@@ -1,0 +1,2 @@
+# Keep dependency changes readable in Git reviews.
+requirements.txt text eol=lf diff
