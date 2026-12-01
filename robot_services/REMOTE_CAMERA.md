@@ -117,3 +117,10 @@ simulation/voice operation. The final screenshot shows preview continuing after
 simulation disconnect. See [the evidence summary](../docs/evaluation/INTEGRATION_RESULTS.md)
 for limits and [the repeatable evaluation protocol](../docs/evaluation/README.md)
 for formal trial recording. These observations do not validate physical NAO video.
+
+## GUI delivery recorder
+
+Camera View includes Evaluate 5 min, End and Export controls. See the
+[camera-delivery recording procedure](../docs/evaluation/CAMERA_RECORDER.md).
+It exports statistics and events only; microphone trials remain deferred and
+video/audio recording is not enabled by this recorder.

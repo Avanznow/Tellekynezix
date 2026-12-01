@@ -8,6 +8,7 @@ import time
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
 from PySide6.QtNetwork import QTcpSocket
 from .camera_stream import MAX_HEADER, MAX_FRAME, validate_header
+from .camera_evaluation import CameraEvaluationRecorder
 from .qi_service import QiRobotService
 from PySide6.QtGui import QImage
 from PySide6.QtMultimedia import QCamera, QMediaCaptureSession, QMediaDevices, QMediaPlayer, QVideoFrame
@@ -20,6 +21,8 @@ class CameraPreviewController(QObject):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._evaluation = CameraEvaluationRecorder(self)
+        self._evaluation.logMessage.connect(self.logMessage)
         self._session = QMediaCaptureSession(self)
         self._player = QMediaPlayer(self)
         self._camera = None
@@ -58,6 +61,23 @@ class CameraPreviewController(QObject):
         self._media_devices = QMediaDevices(self)
         self._media_devices.videoInputsChanged.connect(self._refresh_devices)
         self._refresh_devices()
+
+    @Property(QObject, constant=True)
+    def evaluation(self):
+        return self._evaluation
+
+    @Slot()
+    def startEvaluation(self):
+        if not self._active or self._image.isNull() or self._kind != "remote" or not self._remote_source:
+            self._status = "Start a remote camera preview and wait for frames before evaluating."
+            self.changed.emit()
+            return
+        import platform
+        import PySide6
+        self._evaluation.begin(dict(source=self._remote_source,endpoint=f"{self._remote_host}:{self._remote_port}",
+            python=platform.python_version(),platform=platform.platform(),qt=PySide6.__version__,
+            initial_width=self._image.width(),initial_height=self._image.height(),
+            topology="Operator must identify localhost vs VirtualBox vs direct network in the report notes."))
 
     @Property("QStringList", notify=devicesChanged)
     def cameras(self):
@@ -189,6 +209,7 @@ class CameraPreviewController(QObject):
             self._player.setVideoSink(self._sink)
             self._player.setSource(self._file)
         self._active = True
+        self._evaluation.record_event("stream_started", self.sourceLabel)
         self._frames, self._started, self._fps = 0, time.monotonic(), 0.0
         self._status = "Starting preview..."
         self._stats.start()
@@ -290,6 +311,8 @@ class CameraPreviewController(QObject):
         first = self._image.isNull()
         self._image = image
         self._frames += 1
+        source = self._remote_source if self._kind == "remote" else self._kind
+        self._evaluation.frame(image.width(),image.height(),source)
         self._startup.stop()
         self._status = "Preview running"
         if first:
@@ -309,6 +332,7 @@ class CameraPreviewController(QObject):
     def _error(self, message):
         if not self._active:
             return
+        self._evaluation.record_event("stream_error", message)
         self.stop()
         self._status = message or "Camera preview failed."
         self.logMessage.emit("Camera preview error: " + self._status)
@@ -317,6 +341,8 @@ class CameraPreviewController(QObject):
     @Slot()
     def stop(self):
         was_active = self._active
+        if was_active:
+            self._evaluation.record_event("stream_stopped")
         self._active = False
         self._stats.stop()
         self._startup.stop()
@@ -364,6 +390,7 @@ class CameraPreviewController(QObject):
         saved = image.save(url.toLocalFile(), "PNG")
         self._capture_image = QImage()
         self._status = "Frame saved." if saved else "Could not save the frame."
+        self._evaluation.record_event("capture_saved" if saved else "capture_failed", Path(url.toLocalFile()).name)
         self.logMessage.emit(self._status)
         self.changed.emit()
         return saved
