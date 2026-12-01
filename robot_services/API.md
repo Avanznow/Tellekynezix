@@ -7,7 +7,7 @@ telemetry schema.
 | Backend | Constructor parameters |
 | --- | --- |
 | `robot_services.simulation.SimulationRobotService` | `posture_duration=1.0` and `settle_duration=0.35` in seconds, `left_distance=1.0` and `right_distance=1.0` in metres, `battery_percent=100.0`, `charging=False`, and optional `sensor_overrides` mapping group names to complete `SensorSample` fixtures. Only `posture_duration` may be positional. |
-| `robot_services.qi_service.QiRobotService` | Required `host` (hostname or IP without a scheme or IPv6 brackets), `port=9559` (1–65535), `timeout=5.0` seconds per SDK call, optional keyword-only `session_factory` for SDK-compatible test sessions, and keyword-only `enable_posture=False`. See [hardware behavior](HARDWARE.md). |
+| `robot_services.qi_service.QiRobotService` | Required `host` (hostname or IP without a scheme or IPv6 brackets), `port=9559` (1â€“65535), `timeout=5.0` seconds per SDK call, optional keyword-only `session_factory` for SDK-compatible test sessions, and keyword-only `enable_posture=False`. See [hardware behavior](HARDWARE.md). |
 
 ## Methods
 
@@ -60,7 +60,7 @@ Each measurement has `value` (finite number or `null`) and `unit`.
 | `imu` | `acceleration_x/y/z` in `m/s^2` on both backends. Default simulation fixtures also provide `angular_velocity_x/y/z` in `rad/s` and `roll`, `pitch`, `yaw` in `rad`. |
 | `ultrasonic` | `left` and `right` in `m`. |
 | `fsr` | Eight hardware corner loads such as `left_front_left` and `right_rear_right` in `kg`. |
-| `joints` | 23 hardware joint angles by NAOqi name in `rad`, plus `LHand` and `RHand` apertures in `ratio` (0–1). |
+| `joints` | 23 hardware joint angles by NAOqi name in `rad`, plus `LHand` and `RHand` apertures in `ratio` (0â€“1). |
 | `battery` | `charge` in `%` and `charging` in `boolean` (0, 1, or `null`; hardware currently reports `null`). |
 
 A `valid` group contains complete usable values. A `partial` group retains
@@ -113,3 +113,10 @@ and uncertainty handling. Its movement methods return `HardwareMotionState`, not
 simulation scene coordinates. Existing simulation clients continue to receive
 `MotionState`; consumers must not assume these representations share fields or units.
 The GUI and simulation RPC server do not instantiate this hardware adapter.
+
+## Identity inspection
+
+`QiRobotService.inspect_identity()` reads only ALSystem.robotName and systemVersion.
+Each field has value/error entries; unavailable fields remain explicit. Robot model
+is not inferred. Transport loss raises an error. See the
+[staged validation guide](../docs/HARDWARE_DEPLOYMENT.md).
