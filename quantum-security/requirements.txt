@@ -1,0 +1,2 @@
+cryptography==50.0.0
+liboqs-python @ git+https://github.com/open-quantum-safe/liboqs-python.git@0.16.0.2

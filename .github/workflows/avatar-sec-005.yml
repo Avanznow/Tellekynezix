@@ -1,0 +1,79 @@
+name: AVATAR-SEC-005 hybrid key exchange
+
+on:
+  push:
+    paths:
+      - 'quantum-security/**'
+      - '.github/workflows/avatar-sec-005.yml'
+  pull_request:
+    paths:
+      - 'quantum-security/**'
+      - '.github/workflows/avatar-sec-005.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-24.04
+    env:
+      OQS_INSTALL_PATH: ${{ runner.temp }}/oqs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Build native liboqs
+        run: |
+          git clone --depth 1 --branch 0.16.0 \
+            https://github.com/open-quantum-safe/liboqs.git "$RUNNER_TEMP/liboqs"
+          cmake -S "$RUNNER_TEMP/liboqs" -B "$RUNNER_TEMP/build-oqs" \
+            -DBUILD_SHARED_LIBS=ON \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$OQS_INSTALL_PATH" \
+            -DOQS_USE_OPENSSL=OFF
+          cmake --build "$RUNNER_TEMP/build-oqs" --parallel 2
+          cmake --install "$RUNNER_TEMP/build-oqs"
+          "$RUNNER_TEMP/build-oqs/tests/test_kem" ML-KEM-768
+
+      - name: Run upstream Python KEM tests
+        run: |
+          python -m pip install -r quantum-security/requirements.txt nose2==0.15.1
+          git clone --depth 1 --branch 0.16.0.2 \
+            https://github.com/open-quantum-safe/liboqs-python.git \
+            "$RUNNER_TEMP/liboqs-python"
+          cd "$RUNNER_TEMP/liboqs-python"
+          python -m nose2 -v tests.test_kem
+
+      - name: Run project tests and benchmark smoke test
+        run: |
+          python -m unittest discover -s quantum-security -v
+          python quantum-security/benchmark.py --iterations 5 --payload-bytes 4096
+
+  cross-build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        arch: [aarch64, riscv64]
+    env:
+      TARGET_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Cross-compile liboqs with ML-KEM-768
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "gcc-${TARGET_ARCH}-linux-gnu"
+          git clone --depth 1 --branch 0.16.0 \
+            https://github.com/open-quantum-safe/liboqs.git "$RUNNER_TEMP/liboqs"
+          cmake -S "$RUNNER_TEMP/liboqs" -B "$RUNNER_TEMP/build-oqs" \
+            -DCMAKE_SYSTEM_NAME=Linux \
+            -DCMAKE_SYSTEM_PROCESSOR="$TARGET_ARCH" \
+            -DCMAKE_C_COMPILER="${TARGET_ARCH}-linux-gnu-gcc" \
+            -DCMAKE_ASM_COMPILER="${TARGET_ARCH}-linux-gnu-gcc" \
+            -DBUILD_SHARED_LIBS=ON \
+            -DOQS_USE_OPENSSL=OFF \
+            -DOQS_BUILD_ONLY_LIB=ON \
+            -DOQS_MINIMAL_BUILD=KEM_ml_kem_768
+          cmake --build "$RUNNER_TEMP/build-oqs" --parallel 2
+          "${TARGET_ARCH}-linux-gnu-readelf" -h "$RUNNER_TEMP/build-oqs/lib/liboqs.so"
