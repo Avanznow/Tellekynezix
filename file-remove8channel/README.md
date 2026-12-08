@@ -1,66 +1,37 @@
-# Remove 8-Channel TXT Files
+# Remove 8-Channel Recordings
 
-This Python script recursively scans a specified directory for `.txt` files that contain the line:
-```bash
-%Number of channels = 8
-```
+Author: Usama Hashmi (SE 640, P01)
 
-These files are deleted, and a detailed report is generated listing all deleted files and the total count. The script also ensures appropriate permissions are set to allow file access and deletion.
+Some teams recorded brainwaves with the OpenBCI GUI in **8-EEG-sensor mode** instead of
+the **16-channel** Cyton + Daisy mode. `remove8channel.py` walks a dataset folder and
+**all of its subfolders** and takes those 8-channel recordings out of the dataset.
 
-## Features
+## How a file is classified
+Only `.txt` and `.csv` recordings are inspected, and only their header (first 50 lines):
+1. `%Number of channels = 8` (OpenBCI GUI header) → 8-channel
+2. otherwise, a header row listing `EXG Channel 0 … EXG Channel 7` → 8-channel
+3. no channel information → **left in place** and listed in the report for review
 
-- Recursively scans directories and subdirectories
-- Detects `.txt` files containing 8-channel data
-- Deletes matching files safely
-- Generates a timestamped report of all deleted files
-- Automatically adjusts file and directory permissions to allow deletion
+## Safe by default
+- 8-channel files are **moved** to `<dataset>_removed_8channel_<timestamp>/`, next to the
+  dataset, keeping their subfolder layout. Nothing is lost if a file was misclassified.
+- The report (`remove-8channel-Report.txt`) is written **inside that quarantine folder**, so it
+  never ends up in the dataset where the shuffler or training code would read it.
+- No permission changes are made to the dataset.
 
 ## Usage
+GUI: **File Shuffler** tab → **Remove 8 Channel** → choose the dataset folder.
 
-### 1. Place Your Data
-
-Ensure your folder (e.g., `data/`) contains the `.txt` files you want to scan.
-
-### 2. Run the Script
-
+Command line:
 ```bash
-python remove_8channel_txt.py
-base_directory = "data"  # Change this to your target directory
+python remove8channel.py data --dry-run   # preview: list what would be removed
+python remove8channel.py data             # move 8-channel files to quarantine
+python remove8channel.py data --delete    # delete permanently
 ```
 
-By default, the script looks for a folder named data in the current working directory. To change the directory, modify the base_directory
-
-### 3. Output
-
-All .txt files containing 8-channel data will be deleted.
-
-A report named remove-8channel-Report.txt (or remove-8channel-Report_01.txt, etc.) will be created in the same directory.
-
-The report includes:
-
-Timestamp
-
-Number of deleted .txt files
-
-Paths of all deleted files
-
+## Tests
 ```bash
-project/
-│
-├── data/  # Folder containing your text files
-│   ├── file1.txt
-│   ├── subdir/
-│       ├── file2.txt
-│
-├── remove_8channel_txt.py    # The main script
-├── remove-8channel-Report.txt # Auto-generated report (created after running)
+python -m unittest test_remove8channel.py -v
 ```
-
-Notes
-- The scipt only deletes .txt files that contain the exact line:
-```bash
-%Number of channels = 8
-```
-- It skips files it cannot read (due to encoding or permission errors) and logs those errors to the console.
-
-- If a report already exists, the script automatically appends a number to avoid overwriting.
+Covers nested folders, OpenBCI `.txt` and `.csv` exports, files with no channel info,
+non-recording files, preview mode, permanent delete, and running twice.

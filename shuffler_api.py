@@ -81,3 +81,6 @@ class ShufflerAPI(QObject):
         except Exception as e:
             print("Error during cleanup: ", e)
 
+        # P01 (Usama Hashmi): return the log so the File Shuffler tab can show
+        # which files were removed (previously this returned None -> "undefined").
+        return output.getvalue()
