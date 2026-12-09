@@ -1,0 +1,1 @@
+session_id,trial_id,date_time_timezone,operator,robot_model,robot_firmware,robot_ip,windows_commit,connector_commit,network_setup,stage,requested_action,local_preconditions,expected_outcome,sdk_result,operator_observed_outcome,stop_verified_by_sdk,report_path,notes

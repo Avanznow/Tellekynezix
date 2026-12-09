@@ -32,7 +32,7 @@ Constructing/importing the adapter does not connect to a robot.
   or invalid.
 - The adapter reads existing sonar values from ALMemory. Sonar capture and
   freshness depend on the robot's configuration and still require physical
-  verification. The documented NAO V6 detection range is 0.20–0.80 m.
+  verification. The documented NAO V6 detection range is 0.20â€“0.80 m.
 - Foot FSR reads use one `ALMemory.getListData` call for the four corner
   sensors on each foot. The snapshot reports approximate loads in `kg`,
   with names such as `left_front_left` and `right_rear_right`.
@@ -121,3 +121,10 @@ exercises these posture results using a local service.
 - Battery API mapping to verify: https://doc.aldebaran.com/2-8/naoqi/sensors/albattery-api.html
 - Legacy installation guide: https://doc.aldebaran.com/2-8/dev/python/install_guide.html
 - Modern published package files: https://pypi.org/project/qi/#files
+
+## First physical session tools
+
+See the [deployment guide and staged validation procedure](../docs/HARDWARE_DEPLOYMENT.md).
+`tools/validate_hardware.py` defaults to inspection and requires explicit supervisor/
+host confirmation flags for camera acquisition, posture, short movement, or Stop.
+The flags do not certify conditions or implement robot-side ownership/watchdogs.

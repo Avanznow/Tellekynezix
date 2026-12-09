@@ -8,7 +8,7 @@ import time
 import unittest
 from threading import Thread
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QUrl, QObject, QMetaObject
 from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
@@ -67,11 +67,16 @@ class QtRemoteCameraTests(unittest.TestCase):
 
     def test_server_loss_clears_preview_without_automatic_restart(self):
         self.controller.start(); self.wait(lambda:self.controller.hasFrame)
+        self.controller.startEvaluation()
+        self.assertTrue(self.controller.evaluation.recording)
         asyncio.run_coroutine_threadsafe(self.context.__aexit__(None,None,None), self.loop).result(5)
         self.context = None
         self.wait(lambda:not self.controller.active)
         self.assertFalse(self.controller.hasFrame)
         self.assertIn("Remote camera", self.controller.status)
+        self.assertTrue(self.controller.evaluation.recording)
+        self.assertEqual(self.controller.evaluation._session.errors,1)
+        self.controller.evaluation.finish()
 
     def test_remote_settings_validation(self):
         self.assertFalse(self.controller.configureRemote("http://invalid", 8766))
@@ -108,3 +113,31 @@ class QtRemoteCameraTests(unittest.TestCase):
             QTest.qWait(300);self.app.processEvents()
             self.controller.start();self.wait(lambda:self.controller.hasFrame)
             self.assertTrue(self.controller.active)
+
+    def test_evaluation_records_remote_frames_capture_stop_and_export(self):
+        self.controller.startEvaluation()
+        self.assertFalse(self.controller.evaluation.recording)
+        self.controller.start();self.wait(lambda:self.controller.hasFrame)
+        recorder=self.controller.evaluation
+        recorder._duration=1.5
+        self.view.rootObject().findChild(QObject,"naoPreviewSource").setProperty("currentIndex",2)
+        self.app.processEvents()
+        button=self.view.rootObject().findChild(QObject,"naoCameraEvaluateButton")
+        self.assertTrue(button.property("enabled"))
+        QMetaObject.invokeMethod(button,"clicked")
+        self.assertTrue(recorder.recording)
+        self.wait(lambda:recorder._session.frames>0)
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(self.controller.capture(QUrl.fromLocalFile(str(Path(folder)/"capture.png"))))
+            self.controller.stop()
+            self.assertTrue(recorder.recording)
+            QTest.qWait(300);self.app.processEvents()
+            self.controller.start();self.wait(lambda:self.controller.hasFrame)
+            self.wait(lambda:recorder.hasReport)
+            result=recorder._session.summary()
+            self.assertEqual(result["captures_saved"],1)
+            self.assertGreater(result["delivered_frames"],0)
+            self.assertGreaterEqual(result["stream_stop_events"],1)
+            self.assertIn("synthetic",result["sources_seen"])
+            self.assertFalse(result["pixel_data_recorded"])
+            self.assertTrue(recorder.exportTo(QUrl.fromLocalFile(folder)))

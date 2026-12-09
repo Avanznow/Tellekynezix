@@ -184,3 +184,9 @@ delivery averages. Real speech and physical NAO operation remain separate tests.
 See [synthetic-audio speech evaluation](SYNTHETIC_VOICE.md) for an optional 35-command
 and six-negative WAV trial set. This uses genuine recognition when Windows speech
 components are accessible, but does not replace the 35 human spoken trials.
+
+## VM camera-performance session
+
+Use the [GUI camera recorder](CAMERA_RECORDER.md) for a five-minute Windows-to-Pop!_OS
+run with exported delivery statistics. The 35 real microphone trials are deferred
+at the operator's request; they must not be counted as completed evaluations.

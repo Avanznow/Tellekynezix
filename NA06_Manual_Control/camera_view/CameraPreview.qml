@@ -6,7 +6,7 @@ import QtMultimedia
 
 Rectangle {
     id: panel
-    implicitHeight: 360
+    implicitHeight: 420
     color: "#2c3e50"
     property var cameraController
     onVisibleChanged: { if (!visible && cameraController) cameraController.stop() }
@@ -128,6 +128,41 @@ Rectangle {
                 onClicked: { if (panel.cameraController.prepareCapture()) captureFile.open() }
             }
         }
+        RowLayout {
+            Layout.fillWidth: true
+            Button {
+                objectName: "naoCameraEvaluateButton"
+                text: "Evaluate 5 min"
+                Layout.fillWidth: true
+                enabled: sourceSelector.currentIndex === 2 && panel.cameraController.active &&
+                         panel.cameraController.hasFrame && !panel.cameraController.evaluation.recording
+                onClicked: panel.cameraController.startEvaluation()
+            }
+            Button {
+                objectName: "naoCameraEndEvaluationButton"
+                text: "End"
+                enabled: panel.cameraController.evaluation.recording
+                onClicked: panel.cameraController.evaluation.finish()
+            }
+            Button {
+                objectName: "naoCameraExportEvaluationButton"
+                text: "Export"
+                enabled: panel.cameraController.evaluation.hasReport
+                onClicked: evaluationFolder.open()
+            }
+        }
+        Label {
+            text: panel.cameraController.evaluation.status
+            color: "white"
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.pixelSize: 11
+        }
+    }
+    FolderDialog {
+        id: evaluationFolder
+        title: "Choose camera evaluation export folder"
+        onAccepted: panel.cameraController.evaluation.exportTo(selectedFolder)
     }
     FileDialog {
         id: videoFile

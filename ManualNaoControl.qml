@@ -447,7 +447,7 @@ Rectangle {
                 NaoCamera.CameraPreview {
                     objectName: "naoCameraPanel"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.max(330, root.height * 0.48)
+                    Layout.preferredHeight: Math.max(420, root.height * 0.55)
                     cameraController: naoSimulation.cameraPreview
                 }
                 RowLayout {
