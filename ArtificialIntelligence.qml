@@ -1,3 +1,4 @@
+// Issue #537 (AI tab integrated functionality): Train/Deploy wired to aiBackend - Usama Hashmi
 import QtQuick 6.5
 import QtQuick.Controls 6.4
 import QtQuick.Layouts 1.15
@@ -27,7 +28,7 @@ Rectangle {
     property string mode: "Deploy"                 // "Deploy" (default) | "Train"
     property string currentModel: "Random Forest"  // "Random Forest" | "GaussianNB" | "Deep Learning"
 
-    // Deep Learning params (UI state only for now)
+    // Deep Learning params (sent to aiBackend.train)
     property real   learningRate: 0.001
     property int    batchSize: 64
     property int    epochs: 10
@@ -37,7 +38,7 @@ Rectangle {
     property string regChoice: "L2"
     property real   momentum: 0.9
 
-    // Random Forest params (UI state only for now)
+    // Random Forest params (sent to aiBackend.train)
     property int    rfNEstimators: 100
     property string rfMaxDepth: ""            // empty means None
     property int    rfMinSamplesSplit: 2
@@ -53,6 +54,56 @@ Rectangle {
 
     // Headset selection state
     property string currentHeadset: "OpenBCI"
+
+    // Backend job state
+    property bool busy: aiBackend.busy
+    property string resultsColumn: "Precision"     // "Precision" after Train | "Vote share" after Deploy
+
+    function trainingParams() {
+        if (currentModel === "Random Forest") {
+            return {
+                n_estimators: rfNEstimators,
+                max_depth: rfMaxDepth,
+                min_samples_split: rfMinSamplesSplit,
+                min_samples_leaf: rfMinSamplesLeaf,
+                max_features: rfMaxFeatures,
+                criterion: rfCriterion
+            }
+        }
+        if (currentModel === "Deep Learning") {
+            return {
+                learning_rate: learningRate,
+                batch_size: batchSize,
+                epochs: epochs,
+                optimizer: optimizer,
+                activation: activation,
+                dropout: dropout,
+                regularization: regChoice,
+                momentum: momentum
+            }
+        }
+        return {}
+    }
+
+    function start() {
+        if (mode === "Train") {
+            resultsColumn = "Precision"
+            aiBackend.train(currentModel, currentFramework, JSON.stringify(trainingParams()))
+        } else {
+            resultsColumn = "Vote share"
+            aiBackend.deploy(currentModel, currentFramework)
+        }
+    }
+
+    Connections {
+        target: aiBackend
+        function onLogMessage(message) { logToConsole(message) }
+        function onResultsReady(rows) {
+            resultsModel.clear()
+            for (var i = 0; i < rows.length; i++)
+                resultsModel.append(rows[i])
+        }
+    }
 
     // TOP-LEVEL LAYOUT
     ColumnLayout {
@@ -427,7 +478,7 @@ Rectangle {
 
                                         Text {
                                             anchors.centerIn: parent
-                                            text: "Precision"
+                                            text: resultsColumn
                                             color: "black"
                                             font.bold: true
                                             font.pixelSize: Math.max(10, parent.height * 0.45)
@@ -577,6 +628,51 @@ Rectangle {
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                     wrapMode: Text.NoWrap
+                                }
+                            }
+                        }
+
+                        // Start / data source controls
+                        RowLayout {
+                            Layout.alignment: Qt.AlignHCenter
+                            spacing: 12
+
+                            Button {
+                                id: startBtn
+                                objectName: "aiStartButton"
+                                text: busy ? "Running..." : (mode === "Train" ? "Start Training" : "Start Deploy")
+                                enabled: !busy
+                                onClicked: start()
+                                font.bold: true
+                            }
+
+                            Button {
+                                text: aiBackend.datasetPath === "" ? "Dataset: Synthetic" : "Dataset: Folder"
+                                enabled: !busy && mode === "Train"
+                                onClicked: aiBackend.chooseDataset()
+                                ToolTip.visible: hovered
+                                ToolTip.text: aiBackend.datasetPath === ""
+                                              ? "Choose a folder of OpenBCI recordings (subfolders named by command)"
+                                              : aiBackend.datasetPath
+                            }
+
+                            Button {
+                                text: "Use Synthetic"
+                                visible: aiBackend.datasetPath !== ""
+                                enabled: !busy && mode === "Train"
+                                onClicked: aiBackend.useSyntheticData()
+                            }
+
+                            CheckBox {
+                                text: "Live headset"
+                                visible: mode === "Deploy"
+                                enabled: !busy
+                                onToggled: aiBackend.setLiveData(checked)
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: "white"
+                                    leftPadding: parent.indicator.width + parent.spacing
+                                    verticalAlignment: Text.AlignVCenter
                                 }
                             }
                         }

@@ -52,6 +52,8 @@ except ImportError as e:
 
 from cloud_api import CloudAPI
 
+from ai_api import AIBackend  # Issue #537 - Usama Hashmi
+
 from shuffler_api import ShufflerAPI
 
 class TabController(QObject):
@@ -1118,6 +1120,7 @@ if __name__ == "__main__":
     # Initialize backend before loading QML
     # Queue holds just directions now: e.g. "forward", "left", etc.
     cloud_api = CloudAPI()
+    ai_backend = AIBackend()
     backend = BrainwavesBackend()
     developers = DevelopersAPI()
     shuffler_api = ShufflerAPI()
@@ -1125,6 +1128,7 @@ if __name__ == "__main__":
     engine.rootContext().setContextProperty("backend", backend)
     engine.rootContext().setContextProperty("developersBackend", developers)
     engine.rootContext().setContextProperty("cloudAPI", cloud_api)
+    engine.rootContext().setContextProperty("aiBackend", ai_backend)
     engine.rootContext().setContextProperty("imageModel", [])  # Initialize empty model
     engine.rootContext().setContextProperty("cameraController", backend.camera_controller)
     print("Controllers exposed to QML")
