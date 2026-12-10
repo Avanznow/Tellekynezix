@@ -23,6 +23,7 @@ import time
 from collections import defaultdict
 from brainflow.board_shim import BoardShim, BrainFlowInputParams, BoardIds
 from predictions_local.brainflowprocessor import BrainFlowDataProcessor
+from predictions_local.gnb_params import default_gnb_params, parse_var_smoothing, parse_priors, format_priors
 from predictions_local.deeplearningpytorchpredictor import DeeplearningPytorchPredictor
 from predictions_local.neurosityprocessor import NeurosityDataProcessor
 from cameraview.camera_controller import CameraController
@@ -133,6 +134,8 @@ class BrainwavesBackend(QObject):
         self.current_bci_source = "openbci"
         self.current_model = "Random Forest"  # Default model
         self.current_framework = "PyTorch"  # Default framework
+        self.gnb_params = default_gnb_params()  # GaussianNB hyperparameters from the AI tab (issue #10)
+        self.brainwave_processor = None
         self.image_paths = []  # Store converted image paths
         self.neurosity_processor = None
         self.neurosity_connected = False
@@ -244,6 +247,35 @@ class BrainwavesBackend(QObject):
         self.flight_log.insert(0, f"Selected Model: {model_name}")
         self.flightLogUpdated.emit(self.flight_log)
 
+    @Slot(str, str, result=str)
+    def setGaussianNBParams(self, var_smoothing, priors):
+        """
+        Validate and store the GaussianNB parameters from the AI tab (issue #10) and pass
+        them to the BrainFlowDataProcessor. Returns the console message for the AI tab;
+        rejected values start with "Rejected:" and leave the stored parameters unchanged.
+        """
+        try:
+            new = {"var_smoothing": parse_var_smoothing(var_smoothing), "priors": parse_priors(priors)}
+        except ValueError as e:
+            message = f"Rejected: {e}"
+            self.logMessage.emit(f"GaussianNB parameter rejected: {e}")
+            return message
+        changes = []
+        if new["var_smoothing"] != self.gnb_params["var_smoothing"]:
+            changes.append(f"Var Smoothing set to {new['var_smoothing']:g}")
+        if new["priors"] != self.gnb_params["priors"]:
+            changes.append(f"Priors set to {format_priors(new['priors'])}")
+        self.gnb_params = new
+        if self.brainwave_processor is not None:
+            self.brainwave_processor.set_model_params(self.gnb_params)
+        message = "; ".join(changes) or (f"GaussianNB parameters: Var Smoothing {new['var_smoothing']:g}, "
+                                         f"Priors {format_priors(new['priors'])}")
+        self.logMessage.emit(message)
+        return message
+
+    def _model_params(self):
+        return self.gnb_params if self.current_model == "GaussianNB" else {}
+
     @Slot(str)
     def selectFramework(self, framework_name):
         """ Select the machine learning framework """
@@ -354,12 +386,14 @@ class BrainwavesBackend(QObject):
                 self.current_bci_source = 'openbci'
 
         if self.current_data_mode == 'synthetic':
-            self.brainwave_processor = BrainFlowDataProcessor(board_id=BoardIds.SYNTHETIC_BOARD.value)
+            self.brainwave_processor = BrainFlowDataProcessor(board_id=BoardIds.SYNTHETIC_BOARD.value,
+                                                              model_params=self._model_params())
             self.brainwave_data = self.brainwave_processor.get_tensor()
             print("synethetic data retrieved")
             return self.brainwave_data
         else:
-            self.brainwave_processor = BrainFlowDataProcessor(board_id=BoardIds.CYTON_DAISY_BOARD.value)
+            self.brainwave_processor = BrainFlowDataProcessor(board_id=BoardIds.CYTON_DAISY_BOARD.value,
+                                                              model_params=self._model_params())
             self.brainwave_data = self.brainwave_processor.get_tensor()
             print("live Cyton Daisy data retrieved")
             return self.brainwave_data

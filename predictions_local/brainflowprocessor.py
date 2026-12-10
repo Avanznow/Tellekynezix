@@ -15,9 +15,11 @@ class BrainFlowDataProcessor:
 
     CYTON_BOARDS = [BoardIds.CYTON_BOARD.value, BoardIds.CYTON_DAISY_BOARD.value]
 
-    def __init__(self, board_id=BoardIds.SYNTHETIC_BOARD.value, sample_time=2):
+    def __init__(self, board_id=BoardIds.SYNTHETIC_BOARD.value, sample_time=2, model_params=None):
         self.board_id = board_id
         self.sample_time = sample_time
+        # Hyperparameters of the selected model, set from the AI tab (issue #10)
+        self.model_params = dict(model_params or {})
         self.params = BrainFlowInputParams()
         
         # Auto-detect serial port only for Cyton-type boards
@@ -28,6 +30,10 @@ class BrainFlowDataProcessor:
         self.df = None
         self.eeg_cols = None
         self.X_tensor = None
+
+    def set_model_params(self, params):
+        """Store the selected model's hyperparameters (e.g. GaussianNB var_smoothing, priors)."""
+        self.model_params = dict(params or {})
 
     def _auto_set_serial_port(self):
         # Auto-detect Cyton serial port using pyserial

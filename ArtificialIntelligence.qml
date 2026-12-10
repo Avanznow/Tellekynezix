@@ -45,6 +45,17 @@ Rectangle {
     property string rfMaxFeatures: "auto"     // auto|sqrt|log2
     property string rfCriterion: "gini"       // gini|entropy
 
+    // GaussianNB params (issue #10) - validated and passed to the backend
+    property real   gnbVarSmoothing: 1e-9     // range 1e-12 .. 1e-1
+    property string gnbPriors: ""             // empty = None (learned from class frequencies)
+
+    // Sends the values to the backend, logs its reply; returns false if rejected
+    function pushGaussianNBParams() {
+        var reply = backend.setGaussianNBParams(gnbVarSmoothing.toString(), gnbPriors)
+        logToConsole(reply)
+        return reply.indexOf("Rejected:") !== 0
+    }
+
     // Derived
     property bool paramsEnabled: mode === "Train"
 
@@ -550,6 +561,9 @@ Rectangle {
                                 onClicked: {
                                     mode = "Train"
                                     logToConsole("Mode changed: Train")
+                                    // Issue #10: GaussianNB parameters reach the backend before training
+                                    if (currentModel === "GaussianNB")
+                                        pushGaussianNBParams()
                                 }
                                 implicitWidth: circleSize
                                 implicitHeight: circleSize
@@ -805,6 +819,72 @@ Rectangle {
                                 model: ["gini", "entropy"]
                                 currentIndex: Math.max(0, model.indexOf(rfCriterion))
                                 onCurrentTextChanged: rfCriterion = currentText
+                                Layout.fillWidth: true
+                            }
+                        }
+                    }
+
+                    // GAUSSIANNB PARAMS (issue #10, Usama Hashmi) --------
+                    ColumnLayout {
+                        visible: currentModel === "GaussianNB"
+                        spacing: 6
+                        Layout.fillWidth: true
+
+                        RowLayout {
+                            Layout.fillWidth: true; spacing: 4
+                            Text {
+                                text: "Var Smoothing:"
+                                color: "white"
+                                Layout.preferredWidth: 120
+                                font.pixelSize: Math.max(10, Math.min(16, root.height * 0.02))
+                            }
+                            TextField {
+                                id: gnbVarSmoothingField
+                                text: gnbVarSmoothing.toExponential()
+                                placeholderText: "1e-9  (1e-12 to 1e-1)"
+                                enabled: paramsEnabled
+                                ToolTip.visible: hovered
+                                ToolTip.text: "Portion of the largest feature variance added to all variances for stability"
+                                onEditingFinished: {
+                                    var v = Number(text)
+                                    if (text.trim() === "" || isNaN(v) || v < 1e-12 || v > 1e-1) {
+                                        logToConsole("Var Smoothing must be a number from 1e-12 to 1e-1")
+                                    } else if (v !== gnbVarSmoothing) {
+                                        var old = gnbVarSmoothing
+                                        gnbVarSmoothing = v
+                                        if (!pushGaussianNBParams())
+                                            gnbVarSmoothing = old
+                                    }
+                                    text = gnbVarSmoothing.toExponential()
+                                }
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true; spacing: 4
+                            Text {
+                                text: "Priors:"
+                                color: "white"
+                                Layout.preferredWidth: 120
+                                font.pixelSize: Math.max(10, Math.min(16, root.height * 0.02))
+                            }
+                            TextField {
+                                id: gnbPriorsField
+                                text: gnbPriors
+                                placeholderText: "None (learned), or e.g. 0.2,0.2,0.1,0.1,0.2,0.2"
+                                enabled: paramsEnabled
+                                ToolTip.visible: hovered
+                                ToolTip.text: "One probability per class, summing to 1. Empty = None"
+                                onEditingFinished: {
+                                    var t = text.trim()
+                                    if (t === gnbPriors) return
+                                    var old = gnbPriors
+                                    gnbPriors = t
+                                    if (!pushGaussianNBParams())
+                                        gnbPriors = old
+                                    text = gnbPriors
+                                }
                                 Layout.fillWidth: true
                             }
                         }
