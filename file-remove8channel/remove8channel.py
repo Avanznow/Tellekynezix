@@ -1,102 +1,178 @@
-import os # for file system access
-import stat # for permission control
-from datetime import datetime # to get the timestamp to add in the report
+"""
+Remove 8-channel brainwave recordings from a dataset folder.
 
-# Function to change permissions for all files and directories recursively within the given path
-def change_permissions(path):
-    # Walk through all directories and files inside the given path
-    for root, dir, files in os.walk(path): # root -> root directory, dir -> sub directories in the root directory, files -> the files stored in the root and sub directories
-        for d in dir:
-            full_dir = os.path.join(root, d)  # Get the full path to the directory
-            mode = os.stat(full_dir).st_mode  # Get current permission mode
-            os.chmod(full_dir, mode | stat.S_IWUSR | stat.S_IXUSR)  # Add write and execute permissions for the user
-        
-        for f in files:
-            full_file = os.path.join(root, f)  # Get the full path to the file
-            mode = os.stat(full_file).st_mode  # Get current permission mode
-            os.chmod(full_file, mode | stat.S_IWUSR)  # Add write permission for the user
-    
-    top_mode = os.stat(path).st_mode
-    flags = stat.S_IWUSR
-    if os.path.isdir(path):  # check whether the path is a directory and then adds execute permission to that as well
-        flags |= stat.S_IXUSR
-    os.chmod(path, top_mode | flags)  # Apply updated permissions
+Author: Usama Hashmi (SE 640, P01 - "GUI Brainwave Reading: solving a ticket")
 
-# Function to delete a given .txt file
-def delete_txt_file(path):
-    os.remove(path)  # Remove the file from the filesystem
+Some teams recorded with the OpenBCI GUI in 8-EEG-sensor mode instead of the
+16-channel (Cyton + Daisy) mode. Those files must not reach the shuffler or the
+training code, so this program walks the folder and every subfolder and takes
+the 8-channel recordings out of the dataset.
 
-# Function to create a report about deleted .txt files
-def create_report(txt_files, txt_file_count, save_dir):
-    base_report_name = "remove-8channel-Report"  # Base name for the report file
-    extension = ".txt"  # File extension for the report
-    report = os.path.join(save_dir, base_report_name + extension)  # Construct initial report path
-    i = 1  # Counter for renaming report if one already exists
-    
-    # If the report file already exists, keep incrementing the number until a unique name is found
-    while os.path.exists(report):
-        report = os.path.join(save_dir, f"{base_report_name}_{i:02d}{extension}")
-        i += 1
+What changed compared with the previous version:
+  * Detection reads only the file header (the first lines), not the whole file,
+    and works for OpenBCI GUI .txt files ("%Number of channels = 8") and for
+    exports whose header row lists the channels ("EXG Channel 0 ... 7").
+  * Only .txt and .csv recordings are inspected; other files are never touched.
+  * Files are MOVED to a quarantine folder next to the dataset by default
+    (<dataset>_removed_8channel_<timestamp>), keeping their subfolder layout, so
+    a mistake can be undone. Permanent deletion is available with --delete.
+  * A preview mode (--dry-run) lists what would be removed without changing anything.
+  * The report is written into the quarantine folder, outside the dataset, so the
+    shuffler and the AI training never mistake the report for a brainwave file.
+  * Files whose channel count cannot be determined are left in place and listed
+    in the report for a person to check.
+  * No permission changes on the dataset (the old version chmod-ed every file).
 
-    # Write the report file
-    with open(report, "w") as report_file:
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")  # Get current timestamp
-        report_file.write(f"Report created on: {timestamp}\n\n")  # Write creation time
-        report_file.write(f"Total .txt files with 8 channel data were: {txt_file_count}\n")  # Total count
-        report_file.write("Deleted TXT files were:\n")  # Header
-        for t_file in txt_files:  # List each deleted file
-            report_file.write(f"\t{t_file}\n")
+The GUI (File Shuffler tab -> "Remove 8 Channel") calls file_remover(path),
+whose signature is unchanged.
 
-    # Print confirmation message
-    print(f"Report saved as: {report}")
+Command line:
+    python remove8channel.py <folder> [--dry-run] [--delete]
+"""
+import argparse
+import os
+import re
+import shutil
+from datetime import datetime
 
-# Main function to find and remove specific .txt files and generate a report
-def file_remover(path):
-    base_directory = path  # Store base directory path
-    
+RECORDING_EXTENSIONS = (".txt", ".csv")
+HEADER_LINES = 50
+REMOVE_CHANNELS = 8
+
+_CHANNELS_LINE = re.compile(r"^\s*%\s*Number of channels\s*=\s*(\d+)", re.IGNORECASE)
+_EXG_COLUMN = re.compile(r"EXG Channel\s*(\d+)", re.IGNORECASE)
+
+
+def channel_count(path):
+    """Return the number of EEG channels recorded in `path`, or None if unknown."""
     try:
-        change_permissions(base_directory)
-    except Exception as e:
-        print(f"Error changing permissions for '{base_directory}': {e}")
-        return
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            for i, line in enumerate(f):
+                if i >= HEADER_LINES:
+                    break
+                m = _CHANNELS_LINE.match(line)
+                if m:
+                    return int(m.group(1))
+                if not line.lstrip().startswith("%"):
+                    columns = set(_EXG_COLUMN.findall(line))
+                    if columns:
+                        return len(columns)
+    except OSError:
+        return None
+    return None
 
-    txt_file_count = 0  # Counter for matching .txt files that are being deleted
-    txt_files = []  # List to store paths of files to be deleted
 
-    # Traverse through directory and its subdirectories
-    for root, dirs, files in os.walk(base_directory):
-        for fileName in files:
-            filePath = os.path.join(root, fileName)  # Full path to current file
-            shouldDelete = False  # Flag to indicate deletion
-            deletingFilename = ''  # Store the filename to be deleted
+def find_recordings(base_dir):
+    """Yield every .txt/.csv recording under base_dir, in a stable order."""
+    for root, dirs, files in os.walk(base_dir):
+        dirs.sort()
+        for name in sorted(files):
+            if name.lower().endswith(RECORDING_EXTENSIONS):
+                yield os.path.join(root, name)
 
-            try:
-                # Open and read file line-by-line
-                with open(filePath, 'r') as f:
-                    for line in f:
-                        # Check for specific line indicating 8 channel data
-                        if '%Number of channels = 8' in line:
-                            txt_file_count += 1  # Increment counter
-                            txt_files.append(filePath)  # Add to delete list
-                            shouldDelete = True  # Mark for deletion
-                            deletingFilename = filePath  # Store file path
-                            break  # No need to read more lines
-            except Exception as e:
-                print(f"Error reading file '{filePath}': {e}")
-                continue
 
-            if shouldDelete:
-                try:
-                    delete_txt_file(deletingFilename)
-                except Exception as e:
-                    print(f"Error deleting file '{deletingFilename}': {e}")
-                    continue
-    try:
-        create_report(txt_files, txt_file_count, base_directory)
-    except Exception as e:
-        print(f"Error creating report: {e}")  # Report error in report creation
+def scan(base_dir):
+    """Classify recordings: returns (eight_channel, unknown, kept) lists of paths."""
+    eight, unknown, kept = [], [], []
+    for path in find_recordings(base_dir):
+        n = channel_count(path)
+        if n == REMOVE_CHANNELS:
+            eight.append(path)
+        elif n is None:
+            unknown.append(path)
+        else:
+            kept.append(path)
+    return eight, unknown, kept
 
-# Entry point when script is run directly
+
+def quarantine_dir_for(base_dir, stamp):
+    base = os.path.abspath(base_dir).rstrip(os.sep)
+    return f"{base}_removed_8channel_{stamp}"
+
+
+def write_report(report_dir, base_dir, removed, unknown, kept_count, action):
+    os.makedirs(report_dir, exist_ok=True)
+    path = os.path.join(report_dir, "remove-8channel-Report.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(f"Report created on: {datetime.now():%Y-%m-%d %H:%M:%S}\n")
+        f.write(f"Dataset folder: {os.path.abspath(base_dir)}\n")
+        f.write(f"Action: {action}\n\n")
+        f.write(f"8-channel recordings removed: {len(removed)}\n")
+        for p in removed:
+            f.write(f"\t{os.path.relpath(p, base_dir)}\n")
+        f.write(f"\nRecordings kept (not 8-channel): {kept_count}\n")
+        f.write(f"\nChannel count unknown, left in place - please check: {len(unknown)}\n")
+        for p in unknown:
+            f.write(f"\t{os.path.relpath(p, base_dir)}\n")
+    return path
+
+
+def file_remover(path, dry_run=False, delete=False):
+    """
+    Remove the 8-channel recordings under `path` (recursively).
+
+    dry_run: only report what would be removed.
+    delete:  delete permanently instead of moving to the quarantine folder.
+    Returns a summary dict; also prints a readable log (shown in the GUI).
+    """
+    base_dir = os.path.abspath(path)
+    if not os.path.isdir(base_dir):
+        print(f"Folder not found: {base_dir}")
+        return {"error": "folder not found"}
+
+    eight, unknown, kept = scan(base_dir)
+    print(f"Scanned {len(eight) + len(unknown) + len(kept)} recording(s) in {base_dir}")
+    print(f"  16-channel / other (kept): {len(kept)}")
+    print(f"  8-channel (to remove):     {len(eight)}")
+    print(f"  unknown channel count:     {len(unknown)}")
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    quarantine = quarantine_dir_for(base_dir, stamp)
+    removed, errors = [], []
+
+    if dry_run:
+        for p in eight:
+            print(f"  would remove: {os.path.relpath(p, base_dir)}")
+        print("Preview only - no files were changed.")
+        return {"eight_channel": eight, "unknown": unknown, "kept": len(kept),
+                "removed": [], "quarantine": None, "report": None}
+
+    for p in eight:
+        rel = os.path.relpath(p, base_dir)
+        try:
+            if delete:
+                os.remove(p)
+            else:
+                target = os.path.join(quarantine, rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                shutil.move(p, target)
+            removed.append(p)
+            print(f"  removed: {rel}")
+        except OSError as e:
+            errors.append((p, str(e)))
+            print(f"  could not remove {rel}: {e}")
+
+    action = "deleted permanently" if delete else f"moved to {quarantine}"
+    report_dir = quarantine if (removed or unknown) else None
+    report = None
+    if report_dir:
+        report = write_report(report_dir, base_dir, removed, unknown, len(kept), action)
+        print(f"Report saved as: {report}")
+    if removed and not delete:
+        print(f"Removed files were moved to: {quarantine}")
+    return {"eight_channel": eight, "unknown": unknown, "kept": len(kept), "removed": removed,
+            "errors": errors, "quarantine": quarantine if removed and not delete else None,
+            "report": report}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Remove 8-channel OpenBCI recordings from a dataset folder.")
+    ap.add_argument("folder", nargs="?", default="data", help="dataset folder (default: data)")
+    ap.add_argument("--dry-run", action="store_true", help="only list what would be removed")
+    ap.add_argument("--delete", action="store_true", help="delete permanently instead of moving to quarantine")
+    args = ap.parse_args(argv)
+    file_remover(args.folder, dry_run=args.dry_run, delete=args.delete)
+
+
 if __name__ == "__main__":
-    base_directory = "data"  # Default directory to process
-    file_remover(base_directory)
+    main()
