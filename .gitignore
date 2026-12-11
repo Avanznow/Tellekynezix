@@ -21,3 +21,6 @@ plotDevelopers/*contributors.png
 
 pynaoqi-python2.7-2.8.6.23-linux64-20191127_152327/
 /.qtcreator
+
+# Second local virtualenv (Python 3.10)
+.venv310/
