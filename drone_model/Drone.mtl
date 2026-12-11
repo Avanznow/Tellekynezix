@@ -1,0 +1,49 @@
+# Procedural Tello-style quadcopter materials
+newmtl whiteShell
+Kd 0.930 0.930 0.950
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl darkPlastic
+Kd 0.100 0.100 0.110
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl guardGrey
+Kd 0.580 0.600 0.630
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl propBlack
+Kd 0.050 0.050 0.060
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl aluminum
+Kd 0.800 0.810 0.830
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl lensGlass
+Kd 0.040 0.070 0.120
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl ledBlue
+Kd 0.200 0.550 1.000
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl rubber
+Kd 0.060 0.060 0.060
+Ka 0 0 0
+Ks 0.2 0.2 0.2
+Ns 40
+

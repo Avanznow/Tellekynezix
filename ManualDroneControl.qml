@@ -26,7 +26,8 @@ Rectangle {
         Rectangle {
             id: controlsPanel
             Layout.fillWidth: false
-            Layout.preferredWidth: parent.width * 0.7
+            Layout.preferredWidth: parent.width * 0.44
+            Layout.minimumWidth: 420
             Layout.fillHeight: true
             color: "transparent"
 
@@ -45,10 +46,11 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
+                        spacing: 4
 
                         // Home Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -89,20 +91,20 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("go_home")
+                                onClicked: { droneScene.animate("go_home"); backend.doDroneTAction("go_home") }
                             }
                         }
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.095 * parent.width
+                            Layout.preferredWidth: 0.095 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
 
                         // Up Button
                         Rectangle {
-                            Layout.preferredWidth: 0.405 * parent.width
+                            Layout.preferredWidth: 0.405 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -143,13 +145,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("up")
+                                onClicked: { droneScene.animate("up"); backend.doDroneTAction("up") }
                             }
                         }
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.09 * parent.width
+                            Layout.preferredWidth: 0.09 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
@@ -157,7 +159,7 @@ Rectangle {
                         // Flight Log
                         Rectangle {
                             id: flightLogContainer
-                            Layout.preferredWidth: 0.19 * parent.width
+                            Layout.preferredWidth: 0.19 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: "#ffffff"
@@ -216,17 +218,18 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
+                        spacing: 4
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
 
                         // Flip Forward Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -269,13 +272,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("flip_forward")
+                                onClicked: { droneScene.animate("flip_forward"); backend.doDroneTAction("flip_forward") }
                             }
                         }
 
                         // forward
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -317,13 +320,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("forward")
+                                onClicked: { droneScene.animate("forward"); backend.doDroneTAction("forward") }
                             }
                         }
 
                         // flip right
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -368,13 +371,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("flip_right")
+                                onClicked: { droneScene.animate("flip_right"); backend.doDroneTAction("flip_right") }
                             }
                         }
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
@@ -391,10 +394,11 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
+                        spacing: 4
 
                         // Turn Left Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -435,13 +439,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("turn_left")
+                                onClicked: { droneScene.animate("turn_left"); backend.doDroneTAction("turn_left") }
                             }
                         }
 
                         // Left Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -482,13 +486,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("left")
+                                onClicked: { droneScene.animate("left"); backend.doDroneTAction("left") }
                             }
                         }
 
                         // Stream Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -529,13 +533,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("stream")
+                                onClicked: { droneScene.animate("stream"); backend.doDroneTAction("stream") }
                             }
                         }
 
                         // Right Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -576,13 +580,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("right")
+                                onClicked: { droneScene.animate("right"); backend.doDroneTAction("right") }
                             }
                         }
 
                         // Turn Right Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -623,7 +627,7 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("turn_right")
+                                onClicked: { droneScene.animate("turn_right"); backend.doDroneTAction("turn_right") }
                             }
                         }
                     }
@@ -639,17 +643,18 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
+                        spacing: 4
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
 
                         // Flip Back Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -692,13 +697,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("flip_back")
+                                onClicked: { droneScene.animate("flip_back"); backend.doDroneTAction("flip_back") }
                             }
                         }
 
                         // Back Button (Center)
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -740,13 +745,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("backward")
+                                onClicked: { droneScene.animate("backward"); backend.doDroneTAction("backward") }
                             }
                         }
 
                         // Flip Left Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -789,13 +794,13 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("flip_left")
+                                onClicked: { droneScene.animate("flip_left"); backend.doDroneTAction("flip_left") }
                             }
                         }
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
@@ -811,10 +816,11 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
+                        spacing: 4
 
                         // Connect Button
                         Rectangle {
-                            Layout.preferredWidth: 0.195 * parent.width
+                            Layout.preferredWidth: 0.195 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -855,20 +861,20 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("connect")
+                                onClicked: { droneScene.animate("connect"); backend.doDroneTAction("connect") }
                             }
                         }
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.09 * parent.width
+                            Layout.preferredWidth: 0.09 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
 
                         // Down Button
                         Rectangle {
-                            Layout.preferredWidth: 0.405 * parent.width
+                            Layout.preferredWidth: 0.405 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -909,20 +915,20 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.doDroneTAction("down")
+                                onClicked: { droneScene.animate("down"); backend.doDroneTAction("down") }
                             }
                         }
 
                         // empty space - required by design
                         Rectangle {
-                            Layout.preferredWidth: 0.085 * parent.width
+                            Layout.preferredWidth: 0.085 * (parent.width - 20)
                             Layout.fillHeight: true
                             color: "transparent"
                         }
 
                         // Takeoff Button
                         Rectangle {
-                            Layout.preferredWidth: 0.0975 * parent.width
+                            Layout.preferredWidth: 0.0975 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -962,14 +968,14 @@ Rectangle {
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
                                 onExited: parent.color = buttonBg
-                                onClicked: backend.takeoff()
+                                onClicked: { droneScene.animate("takeoff"); backend.takeoff() }
                                 cursorShape: Qt.PointingHandCursor
                             }
                         }
 
                         // Land Button
                         Rectangle {
-                            Layout.preferredWidth: 0.0975 * parent.width
+                            Layout.preferredWidth: 0.0975 * (parent.width - 20)
                             Layout.fillHeight: true
                             radius: buttonRadius
                             color: buttonBg
@@ -1006,7 +1012,7 @@ Rectangle {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: backend.doDroneTAction("land")
+                                onClicked: { droneScene.animate("land"); backend.doDroneTAction("land") }
                                 onPressed: parent.color = buttonBgInAction
                                 onReleased: parent.color = buttonBg
                                 onEntered: parent.color = buttonBgInAction
@@ -1019,16 +1025,27 @@ Rectangle {
         }
 
         // ====================================
-        // ==== Right side of Camera View =====
+        // ==== Centre - 3D drone preview =====
+        // ====================================
+
+        DroneScene {
+            id: droneScene
+            Layout.fillWidth: true
+            Layout.minimumWidth: 280
+            Layout.fillHeight: true
+            onLog: function (message) { console.log("[DroneScene]", message) }
+        }
+
+        // ====================================
+        // ==== Right side - Camera View ======
         // ====================================
 
         CameraView {
             id: cameraPanel
-            Layout.preferredWidth: parent.width * 0.3
-            Layout.minimumWidth: 300
+            Layout.preferredWidth: parent.width * 0.26
+            Layout.minimumWidth: 270
             Layout.fillHeight: true
-            // width: parent.width * 0.3
-            // height: parent.height
+            // "cameraController" is the context property set in GUI5.py
             cameraController: cameraController
         }
     }
