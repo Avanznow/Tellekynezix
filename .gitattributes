@@ -1,2 +1,5 @@
 # Keep dependency changes readable in Git reviews.
 requirements.txt text eol=lf diff
+
+# LightGBM model dumps are parsed line by line: keep LF on every platform.
+prediction-gradient-boosting/output/*.txt text eol=lf
