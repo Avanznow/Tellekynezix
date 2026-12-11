@@ -455,7 +455,7 @@ Rectangle {
                         spacing: parent.width * 0.02
                         
                         Rectangle {
-                            width: (parent.width - parent.spacing * 2) / 3
+                            width: (parent.width - parent.spacing * 3) / 4
                             height: parent.height
                             color: "#2d7a4a"
                             radius: 5
@@ -481,7 +481,7 @@ Rectangle {
                         }
                         
                         Rectangle {
-                            width: (parent.width - parent.spacing * 2) / 3
+                            width: (parent.width - parent.spacing * 3) / 4
                             height: parent.height
                             color: "#2d7a4a"
                             radius: 5
@@ -507,7 +507,7 @@ Rectangle {
                         }
                         
                         Rectangle {
-                            width: (parent.width - parent.spacing * 2) / 3
+                            width: (parent.width - parent.spacing * 3) / 4
                             height: parent.height
                             color: "#2d7a4a"
                             radius: 5
@@ -528,6 +528,31 @@ Rectangle {
                                 onClicked: {
                                     selectedModel = "Deep Learning"
                                     backend.selectModel("Deep Learning")
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: (parent.width - parent.spacing * 3) / 4
+                            height: parent.height
+                            color: "#2d7a4a"
+                            radius: 5
+                            border.color: selectedModel === "LightGBM" ? "yellow" : "#4a9d6f"
+                            border.width: selectedModel === "LightGBM" ? 3 : 1
+
+                            Text {
+                                text: "LightGBM"
+                                font.pixelSize: parent.height * 0.25
+                                font.bold: true
+                                color: selectedModel === "LightGBM" ? "yellow" : "white"
+                                anchors.centerIn: parent
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    selectedModel = "LightGBM"
+                                    backend.selectModel("LightGBM")
                                 }
                             }
                         }
