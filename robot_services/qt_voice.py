@@ -16,9 +16,12 @@ class VoiceController(QObject):
     changed = Signal()
     recognitionObserved = Signal(str, float)
 
-    def __init__(self, simulation, parent=None):
+    def __init__(self, simulation, parent=None, *, phrases=None, target_name="simulation"):
         super().__init__(parent)
         self._simulation = simulation
+        # None keeps the recognizer script's built-in NAO vocabulary; a drone passes its own phrases.
+        self._phrases = tuple(phrases) if phrases else None
+        self._target_name = target_name
         self._process = None
         self._buffer = b""
         self._generation = None
@@ -66,7 +69,7 @@ class VoiceController(QObject):
         if self._process is not None:
             return
         if not self._simulation.connected or self._simulation.pending:
-            self._status = "Connect simulation before speaking."
+            self._status = f"Connect {self._target_name} before speaking."
             self.changed.emit()
             return
         if sys.platform != "win32":
@@ -90,6 +93,8 @@ class VoiceController(QObject):
                      "-File", str(Path(__file__).with_name("recognize_voice.ps1"))]
         if wave_file:
             arguments.extend(["-WaveFile", str(wave_file)])
+        if self._phrases:
+            arguments.extend(["-Phrases", "|".join(self._phrases)])
         process.start(program, arguments)
         self._timer.start(15000)
         self.changed.emit()

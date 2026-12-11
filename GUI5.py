@@ -26,6 +26,7 @@ from predictions_local.brainflowprocessor import BrainFlowDataProcessor
 from predictions_local.deeplearningpytorchpredictor import DeeplearningPytorchPredictor
 from predictions_local.neurosityprocessor import NeurosityDataProcessor
 from cameraview.camera_controller import CameraController
+from drone_services.qt_drone import DroneController, MOVE_ACTIONS as DRONE_MOVE_ACTIONS, AIRBORNE_ACTIONS as DRONE_AIRBORNE_ACTIONS
 from NAO6.nao_connection import send_command
 from robot_services.qt_simulation import SimulationController
 import asyncio
@@ -72,6 +73,7 @@ class BrainwavesBackend(QObject):
     naoEnded = Signal()
     enqueueMoveRequested = Signal(str)
     neurosityStatusChanged = Signal(str)
+    streamStopRequested = Signal()   # worker thread -> GUI thread: stop the camera stream on disconnect
     loginSucceeded = Signal("QVariantList")
     loginFailed = Signal(str)
     deviceConnected = Signal()
@@ -183,11 +185,15 @@ class BrainwavesBackend(QObject):
         self.camera_controller = CameraController()
         if hasattr(self, 'tello'):
             self.camera_controller.set_tello_instance(self.tello)
+        # Manual Drone Control tab state (connection badge, button gating, telemetry, voice, 3D preview)
+        self.drone = DroneController(self)
+        self.drone.logMessage.connect(self.log_flight)
 
         # Worker-thread results that must be handled on the GUI thread
         self.takeoffSucceeded.connect(self._on_takeoff_succeeded)
         self.landed.connect(self._on_landed)
         self.streamRequested.connect(self.camera_controller.start_camera_stream)
+        self.streamStopRequested.connect(self.camera_controller.stop_camera_stream)
 
         # Initialize BCI connection for brainwave prediction
         if BCI_AVAILABLE:
@@ -206,7 +212,11 @@ class BrainwavesBackend(QObject):
         Put a command into the Tello queue.
         dist is an optional distance override (cm) for movement commands.
         """
+        if self.drone.simulationOnly:
+            self.drone._simulate(action, dist or self.step_cm)
+            return
         self.cmd_queue.put((action, dist))
+        self.drone.notify("queued", self.cmd_queue.qsize())
 
     def _drone_loop(self):
         """
@@ -215,6 +225,8 @@ class BrainwavesBackend(QObject):
         """
         while True:
             action, dist = self.cmd_queue.get()
+            self.drone.notify("queued", self.cmd_queue.qsize())
+            self.drone.notify("busy", action)
             try:
                 # Set distance override if provided
                 old = self._movement_distance_override
@@ -230,6 +242,7 @@ class BrainwavesBackend(QObject):
                 print(error_msg)
                 self.logMessage.emit(error_msg)
             finally:
+                self.drone.notify("idle")
                 self.cmd_queue.task_done()
 
     @Slot()
@@ -240,11 +253,13 @@ class BrainwavesBackend(QObject):
 
     def _on_takeoff_succeeded(self):
         self.is_flying = True
+        self.drone.notify("flying", True)
         self.hover_timer.start(200)  # every 200 ms, the hover callback will be invoked
         self.logMessage.emit("Hovering")
 
     def _on_landed(self):
         self.is_flying = False
+        self.drone.notify("flying", False)
         self.hover_timer.stop()
 
     def hover_callback(self):
@@ -496,6 +511,62 @@ class BrainwavesBackend(QObject):
         
         
 
+    def log_flight(self, message):
+        """One line for the flight log (and the shared console)."""
+        self.flight_log.insert(0, message)
+        self.flightLogUpdated.emit(self.flight_log)
+        self.logMessage.emit(message)
+
+    def set_drone_host(self, host):
+        """Point the Tello client at another address (before connecting). Returns False while connected."""
+        if self.connected:
+            self.log_flight("Disconnect before changing the drone address")
+            return False
+        current = getattr(getattr(self, "tello", None), "address", (None,))[0]
+        if current == host and hasattr(self, "tello"):
+            return True
+        try:
+            self.tello = Tello(host=host, retry_count=1)
+        except Exception as e:
+            self.log_flight(f"Cannot create a Tello client for {host}: {e}")
+            return False
+        self.camera_controller.set_tello_instance(self.tello)
+        self.log_flight(f"Drone address set to {host}")
+        return True
+
+    def stop_drone(self):
+        """STOP: drop every queued command, cancel the move clumper and hold position."""
+        dropped = 0
+        while True:
+            try:
+                self.cmd_queue.get_nowait()
+            except queue.Empty:
+                break
+            self.cmd_queue.task_done()
+            dropped += 1
+        with self.drone_lock:
+            self.clump_timer.stop()
+            self.clump_dir = None
+            self.clump_count = 0
+        self.drone.notify("queued", 0)
+        if self.connected and self.is_flying:
+            def hold():
+                try:
+                    self.tello.send_rc_control(0, 0, 0, 0)
+                except Exception as e:
+                    self.logMessage.emit(f"Stop: hold command failed: {e}")
+            threading.Thread(target=hold, daemon=True).start()
+        self.log_flight(f"STOP: {dropped} queued command(s) dropped; holding position" if dropped
+                        else "STOP: holding position")
+
+    def disconnect_drone(self):
+        """Land if airborne, then forget the link (the next Connect re-links)."""
+        if not self.connected:
+            return
+        if self.is_flying:
+            self._queue_action('land')
+        self._queue_action('disconnect')
+
     @Slot(str)
     def doDroneTAction(self, action):
         if action in ('up', 'down', 'forward', 'backward', 'left', 'right'):
@@ -569,10 +640,18 @@ class BrainwavesBackend(QObject):
     def getDroneAction(self, action):
         with self.drone_lock:
             try:
+                if action == 'disconnect':
+                    if self.camera_controller.is_streaming and not self.camera_controller.testFeed:
+                        self.streamStopRequested.emit()
+                    self.connected = False
+                    self.drone.notify("disconnected", "by user")
+                    self.log_flight("Drone disconnected")
+                    return
                 if action == 'connect':
                     self.tello.connect(wait_for_state=False)
                     battery = self.tello.get_battery()
                     self.connected = True
+                    self.drone.notify("connected", battery)
                     self.logMessage.emit(f"Connected to Tello Drone (Battery: {battery}%)")
                     self.flight_log.insert(0, f"Drone connected (Battery: {battery}%)")
                     self.flightLogUpdated.emit(self.flight_log)
@@ -585,6 +664,11 @@ class BrainwavesBackend(QObject):
 
                 def record_action(name, value=None):
                     self.action_log.append((name, value))
+
+                # the preview animates what the aircraft is about to do (go_home replays its moves one by one)
+                if action in DRONE_AIRBORNE_ACTIONS + ('takeoff', 'land') and action != 'go_home':
+                    self.drone.notify("started", (action, (self._movement_distance_override or 30)
+                                                           if action in DRONE_MOVE_ACTIONS else 0))
 
                 # movement actions: distance is normally 30cm,
                 # but can be overridden by the clumper
@@ -708,8 +792,11 @@ class BrainwavesBackend(QObject):
                 self.flight_log.insert(0, error_msg)
                 self.flightLogUpdated.emit(self.flight_log)
                 # If critical error, mark as disconnected
-                if "Tello" in str(e) or "timeout" in str(e).lower():
+                if action == 'connect':
+                    self.drone.notify("connect_failed", str(e))
+                elif "Tello" in str(e) or "timeout" in str(e).lower():
                     self.connected = False
+                    self.drone.notify("disconnected", str(e))
 
     def go_home(self):
         try:
@@ -1147,6 +1234,7 @@ if __name__ == "__main__":
     engine.rootContext().setContextProperty("cloudAPI", cloud_api)
     engine.rootContext().setContextProperty("imageModel", [])  # Initialize empty model
     engine.rootContext().setContextProperty("cameraController", backend.camera_controller)
+    engine.rootContext().setContextProperty("drone", backend.drone)
     print("Controllers exposed to QML")
     engine.rootContext().setContextProperty("fileShufflerGui", shuffler_api)  # For file shuffler
     engine.rootContext().setContextProperty("manualNaoController", manual_nao_controller)

@@ -32,12 +32,21 @@ Rectangle {
     property var pendingActions: []
     property string statusText: "LANDED"
     readonly property real altitude: rig.position.y
+    // position for the telemetry panel (X right, Z forward of the take-off pad, in cm)
+    readonly property real posX: rig.position.x
+    readonly property real posZ: -rig.position.z
+    readonly property real headingDeg: ((Math.round(-heading) % 360 + 360) % 360)
+    // camera: glide after the drone, or stay where it was when "Follow drone" was unticked
+    property bool followDrone: true
+    property vector3d anchorPos: Qt.vector3d(0, 3, 0)
+    onFollowDroneChanged: if (!followDrone) anchorPos = Qt.vector3d(rig.position.x, rig.position.y + 3, rig.position.z)
 
     signal log(string message)
 
     // Public entry point: the same action strings backend.doDroneTAction takes.
-    function animate(action) {
-        pendingActions.push(action)
+    // distance (cm) applies to up/down/forward/backward/left/right; omitted = one step.
+    function animate(action, distance) {
+        pendingActions.push({ action: action, distance: (distance === undefined || distance <= 0) ? stepDistance : distance })
         if (!busy)
             runNext()
     }
@@ -47,18 +56,20 @@ Rectangle {
             busy = false
             return
         }
-        var action = pendingActions.shift()
+        var item = pendingActions.shift()
         busy = true
-        if (!perform(action))
+        if (!perform(item.action, item.distance))
             runNext()   // nothing to animate: go straight to the next one
     }
 
     // Returns true when an animation was started (its onFinished calls runNext).
-    function perform(action) {
+    function perform(action, distance) {
         switch (action) {
         case "connect":
-            linked = true
             statusText = airborne ? "FLYING" : "READY"
+            return false
+        case "stop":
+            statusText = airborne ? "HOLDING" : statusText
             return false
         case "stream":
             return false
@@ -77,7 +88,7 @@ Rectangle {
         case "up":
         case "down": {
             if (!airborne) { statusText = "TAKE OFF FIRST"; return false }
-            var dy = action === "up" ? stepDistance : -stepDistance
+            var dy = action === "up" ? distance : -distance
             var target = Math.min(maxAltitude, Math.max(minAltitude, rig.position.y + dy))
             if (target === rig.position.y) return false
             statusText = action === "up" ? "CLIMBING" : "DESCENDING"
@@ -93,7 +104,7 @@ Rectangle {
             var h = heading * Math.PI / 180
             var fx = -Math.sin(h), fz = -Math.cos(h)       // forward (camera side)
             var rx =  Math.cos(h), rz = -Math.sin(h)       // right
-            var d = stepDistance
+            var d = distance
             var dx = 0, dz = 0
             if (action === "forward")  { dx = fx * d; dz = fz * d; moveAnim.pitch = 14; moveAnim.roll = 0 }
             if (action === "backward") { dx = -fx * d; dz = -fz * d; moveAnim.pitch = -14; moveAnim.roll = 0 }
@@ -257,7 +268,8 @@ Rectangle {
         // camera orbits around a pivot that glides after the drone
         Node {
             id: orbitOrigin
-            position: Qt.vector3d(rig.position.x, rig.position.y + 3, rig.position.z)
+            position: sceneRoot.followDrone ? Qt.vector3d(rig.position.x, rig.position.y + 3, rig.position.z)
+                                            : sceneRoot.anchorPos
             eulerRotation: Qt.vector3d(-24, 38, 0)
             Behavior on position { Vector3dAnimation { duration: 500; easing.type: Easing.OutQuad } }
             PerspectiveCamera {
