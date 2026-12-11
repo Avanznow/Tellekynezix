@@ -1,4 +1,4 @@
-param([switch]$Check, [string]$WaveFile)
+param([switch]$Check, [string]$WaveFile, [string]$Phrases)
 $ErrorActionPreference = 'Stop'
 $recognizer = $null
 try {
@@ -14,8 +14,14 @@ try {
     }
     $recognizer = [System.Speech.Recognition.SpeechRecognitionEngine]::new($installed[0])
     $choices = [System.Speech.Recognition.Choices]::new()
-    $choices.Add([string[]]@('walk forward', 'walk backward', 'turn left', 'turn right',
-                           'stand up', 'sit down', 'stop'))
+    if ($Phrases) {
+        # caller-supplied vocabulary, '|'-separated (the drone tab passes its own commands)
+        $phraseList = @($Phrases -split '\|' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    } else {
+        $phraseList = @('walk forward', 'walk backward', 'turn left', 'turn right',
+                        'stand up', 'sit down', 'stop')
+    }
+    $choices.Add([string[]]$phraseList)
     $builder = [System.Speech.Recognition.GrammarBuilder]::new()
     $builder.Culture = $installed[0].Culture
     $builder.Append($choices)
