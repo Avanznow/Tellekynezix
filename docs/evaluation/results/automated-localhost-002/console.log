@@ -1,0 +1,140 @@
+0.420735s Camera preview starting: Remote NAO camera: 127.0.0.1:55831
+0.479452s Simulation connected; no hardware connection.
+0.490254s Simulation: requesting Stand.
+2.500304s Simulation: Stand completed and verified (simulated state only).
+2.512319s Simulation: forward started. Select another direction to switch, or Stop to finish.
+2.729623s Simulation: stopping; travel halted, settling walking legs into Stand.
+3.100024s Simulation: Stopped; settled into Stand at the current position and heading.
+3.111675s Simulation: backward started. Select another direction to switch, or Stop to finish.
+3.287599s Simulation: stopping; travel halted, settling walking legs into Stand.
+3.663584s Simulation: Stopped; settled into Stand at the current position and heading.
+3.682040s Simulation: requesting Sit.
+5.699038s Simulation: Sit completed and verified (simulated state only).
+5.709506s Simulation: requesting Stand.
+7.707393s Simulation: Stand completed and verified (simulated state only).
+7.714077s Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+7.918699s Simulation: stopping; travel halted, settling walking legs into Stand.
+8.271100s Simulation: Stopped; settled into Stand at the current position and heading.
+8.279403s Simulation: requesting Sit.
+10.270169s Simulation: Sit completed and verified (simulated state only).
+10.274163s Simulation: requesting Stand.
+12.277365s Simulation: Stand completed and verified (simulated state only).
+12.287616s Simulation: requesting Sit.
+14.294347s Simulation: Sit completed and verified (simulated state only).
+14.303436s Simulation: requesting Stand.
+16.304748s Simulation: Stand completed and verified (simulated state only).
+16.314690s Simulation: forward started. Select another direction to switch, or Stop to finish.
+17.327561s Simulation: stopping; travel halted, settling walking legs into Stand.
+17.688342s Simulation: Stopped; settled into Stand at the current position and heading.
+17.901254s Simulation: backward started. Select another direction to switch, or Stop to finish.
+18.085023s Simulation: stopping; travel halted, settling walking legs into Stand.
+18.443909s Simulation: Stopped; settled into Stand at the current position and heading.
+18.448141s Simulation: requesting Sit.
+20.448039s Simulation: Sit completed and verified (simulated state only).
+20.453960s Simulation: requesting Stand.
+22.453392s Simulation: Stand completed and verified (simulated state only).
+22.469390s Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+22.656407s Simulation: stopping; travel halted, settling walking legs into Stand.
+23.011734s Simulation: Stopped; settled into Stand at the current position and heading.
+23.015124s Simulation: requesting Sit.
+25.040067s Simulation: Sit completed and verified (simulated state only).
+25.046213s Simulation: requesting Stand.
+27.034359s Simulation: Stand completed and verified (simulated state only).
+27.049792s Simulation: forward started. Select another direction to switch, or Stop to finish.
+27.283675s Simulation: stopping; travel halted, settling walking legs into Stand.
+27.624098s Simulation: Stopped; settled into Stand at the current position and heading.
+27.628548s Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+27.842452s Simulation: stopping; travel halted, settling walking legs into Stand.
+28.201710s Simulation: Stopped; settled into Stand at the current position and heading.
+28.207813s Simulation: forward started. Select another direction to switch, or Stop to finish.
+29.217691s Simulation: stopping; travel halted, settling walking legs into Stand.
+29.575642s Simulation: Stopped; settled into Stand at the current position and heading.
+29.788071s Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+29.975819s Simulation: stopping; travel halted, settling walking legs into Stand.
+30.338702s Simulation: Stopped; settled into Stand at the current position and heading.
+30.344312s Simulation: forward started. Select another direction to switch, or Stop to finish.
+31.359083s Simulation: stopping; travel halted, settling walking legs into Stand.
+31.710552s Simulation: Stopped; settled into Stand at the current position and heading.
+31.927971s Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+32.113657s Simulation: stopping; travel halted, settling walking legs into Stand.
+32.465058s Simulation: Stopped; settled into Stand at the current position and heading.
+32.475412s Simulation: requesting Sit.
+34.489861s Simulation: Sit completed and verified (simulated state only).
+34.495311s Simulation: requesting Stand.
+36.485629s Simulation: Stand completed and verified (simulated state only).
+36.500756s Simulation: backward started. Select another direction to switch, or Stop to finish.
+36.696093s Simulation: stopping; travel halted, settling walking legs into Stand.
+37.052694s Simulation: Stopped; settled into Stand at the current position and heading.
+37.060453s Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+37.244492s Simulation: stopping; travel halted, settling walking legs into Stand.
+37.607825s Simulation: Stopped; settled into Stand at the current position and heading.
+37.619633s Simulation: backward started. Select another direction to switch, or Stop to finish.
+37.826446s Simulation: stopping; travel halted, settling walking legs into Stand.
+38.190266s Simulation: Stopped; settled into Stand at the current position and heading.
+38.200092s Simulation: requesting Sit.
+40.200122s Simulation: Sit completed and verified (simulated state only).
+40.204096s Simulation: requesting Stand.
+42.198290s Simulation: Stand completed and verified (simulated state only).
+42.211597s Simulation: forward started. Select another direction to switch, or Stop to finish.
+42.432912s Simulation: stopping; travel halted, settling walking legs into Stand.
+42.772677s Simulation: Stopped; settled into Stand at the current position and heading.
+42.779801s Simulation: forward started. Select another direction to switch, or Stop to finish.
+42.964879s Simulation: stopping; travel halted, settling walking legs into Stand.
+43.310596s Simulation: Stopped; settled into Stand at the current position and heading.
+43.321536s Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+43.538328s Simulation: stopping; travel halted, settling walking legs into Stand.
+43.884255s Simulation: Stopped; settled into Stand at the current position and heading.
+43.895759s Simulation: backward started. Select another direction to switch, or Stop to finish.
+44.107552s Simulation: stopping; travel halted, settling walking legs into Stand.
+44.458719s Simulation: Stopped; settled into Stand at the current position and heading.
+44.478385s Simulation: forward started. Select another direction to switch, or Stop to finish.
+44.689967s Simulation: stopping; travel halted, settling walking legs into Stand.
+45.059700s Simulation: Stopped; settled into Stand at the current position and heading.
+45.072295s Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+45.283807s Simulation: stopping; travel halted, settling walking legs into Stand.
+45.658137s Simulation: Stopped; settled into Stand at the current position and heading.
+45.661522s Simulation: requesting Sit.
+47.675841s Simulation: Sit completed and verified (simulated state only).
+47.686433s Simulation: requesting Stand.
+49.698686s Simulation: Stand completed and verified (simulated state only).
+49.711743s Simulation: forward started. Select another direction to switch, or Stop to finish.
+50.720319s Simulation: stopping; travel halted, settling walking legs into Stand.
+51.070274s Simulation: Stopped; settled into Stand at the current position and heading.
+51.284700s Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+51.497245s Simulation: stopping; travel halted, settling walking legs into Stand.
+51.845518s Simulation: Stopped; settled into Stand at the current position and heading.
+51.855886s Simulation: requesting Sit.
+53.859116s Simulation: Sit completed and verified (simulated state only).
+53.869121s Simulation: requesting Stand.
+55.889466s Simulation: Stand completed and verified (simulated state only).
+55.893575s Simulation: forward started. Select another direction to switch, or Stop to finish.
+56.903468s Simulation: stopping; travel halted, settling walking legs into Stand.
+57.259494s Simulation: Stopped; settled into Stand at the current position and heading.
+57.465285s Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+57.674997s Simulation: stopping; travel halted, settling walking legs into Stand.
+58.034688s Simulation: Stopped; settled into Stand at the current position and heading.
+58.042663s Simulation: forward started. Select another direction to switch, or Stop to finish.
+58.055815s Frame saved.
+58.057448s Simulation: stopping; travel halted, settling walking legs into Stand.
+58.397556s Simulation: Stopped; settled into Stand at the current position and heading.
+58.403499s Camera preview stopped.
+58.707058s Camera preview starting: Synthetic test frames: 127.0.0.1:55831
+58.758662s Camera preview stopped.
+59.060607s Camera preview starting: Synthetic test frames: 127.0.0.1:55831
+59.096782s Camera preview stopped.
+59.398632s Camera preview starting: Synthetic test frames: 127.0.0.1:55831
+59.446973s Camera preview stopped.
+59.748314s Camera preview starting: Synthetic test frames: 127.0.0.1:55831
+59.789361s Camera preview stopped.
+60.096383s Camera preview starting: Synthetic test frames: 127.0.0.1:55831
+60.161856s Simulation disconnected; monitoring stopped.
+60.693159s Simulation connected; no hardware connection.
+60.704620s Camera preview stopped.
+60.704838s Camera preview error: Remote camera: The remote host closed the connection
+60.708960s Simulation: requesting Sit.
+62.722102s Simulation: Sit completed and verified (simulated state only).
+62.726723s Simulation: requesting Stand.
+64.745349s Simulation: Stand completed and verified (simulated state only).
+65.252396s Camera preview starting: Remote NAO camera: 127.0.0.1:57085
+73.307248s Camera preview stopped.
+73.316927s Simulation disconnected; monitoring stopped.

@@ -1,0 +1,1 @@
+session_id,trial_id,condition,input_method,intended_command,precondition,recognized_phrase,confidence,recognition_result,action_result,timing_method,response_ms,completion_ms,displayed_fps,observed_freeze_count,evidence_file,notes

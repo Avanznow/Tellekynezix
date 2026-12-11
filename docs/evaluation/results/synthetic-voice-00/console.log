@@ -1,0 +1,149 @@
+Simulation connected; no hardware connection.
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: walk backward.
+Simulation: backward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: walk backward.
+Simulation: backward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: walk backward.
+Simulation: backward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: turn right.
+Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: sit down.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Voice recognized: stand up.
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: walk backward.
+Simulation: backward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Voice recognized: stop.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Voice recognized: stand up.
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: turn left.
+Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Voice recognized: stop.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: walk forward.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: turn right.
+Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: turn left.
+Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Voice recognized: stand up.
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: turn left.
+Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: walk forward.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Voice recognized: stop.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: walk forward.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Voice recognized: stop.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: turn left.
+Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: sit down.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: walk forward.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Voice recognized: stand up.
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: turn right.
+Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: sit down.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice recognized: walk forward.
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: sit down.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Voice: no command recognized.
+Voice recognized: turn right.
+Simulation: turn_right started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice: no command recognized.
+Voice recognized: walk backward.
+Simulation: backward started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice: no command recognized.
+Voice: no command recognized.
+Voice: no command recognized.
+Voice: no command recognized.
+Voice recognized: turn left.
+Simulation: turn_left started. Select another direction to switch, or Stop to finish.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: sit down.
+Simulation: requesting Sit.
+Simulation: Sit completed and verified (simulated state only).
+Voice recognized: stand up.
+Simulation: requesting Stand.
+Simulation: Stand completed and verified (simulated state only).
+Simulation: forward started. Select another direction to switch, or Stop to finish.
+Voice recognized: stop.
+Simulation: stopping; travel halted, settling walking legs into Stand.
+Simulation: Stopped; settled into Stand at the current position and heading.
+Voice recognized: turn right.
+Simulation: turn_right started. Select another direction to switch, or Stop to finish.

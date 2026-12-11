@@ -1,0 +1,332 @@
+{
+  "trials": [
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "walk forward",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-001.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "walk backward",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-002.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "turn left",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-003.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "turn right",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-004.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "stop",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-005.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "sit down",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-006.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -2,
+      "intended": "stand up",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-007.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "walk forward",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-008.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "walk backward",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-009.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "turn left",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-010.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "turn right",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-011.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "stop",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-012.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "sit down",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-013.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": -1,
+      "intended": "stand up",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-014.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "walk forward",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-015.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "walk backward",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-016.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "turn left",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-017.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "turn right",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-018.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "stop",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-019.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "sit down",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-020.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "stand up",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-021.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "walk forward",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-022.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "walk backward",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-023.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "turn left",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-024.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "turn right",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-025.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "stop",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-026.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "sit down",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-027.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 1,
+      "intended": "stand up",
+      "voice": "Microsoft Zira Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-028.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "walk forward",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-029.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "walk backward",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-030.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "turn left",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-031.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "turn right",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-032.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "stop",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-033.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "sit down",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-034.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 2,
+      "intended": "stand up",
+      "voice": "Microsoft David Desktop",
+      "category": "command",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\voice-035.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "purple sandwich",
+      "voice": "Microsoft David Desktop",
+      "category": "unrelated",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\negative-036.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "weather forecast",
+      "voice": "Microsoft David Desktop",
+      "category": "unrelated",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\negative-037.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "open the calendar",
+      "voice": "Microsoft David Desktop",
+      "category": "unrelated",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\negative-038.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "play music",
+      "voice": "Microsoft David Desktop",
+      "category": "unrelated",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\negative-039.wav"
+    },
+    {
+      "culture": "en-US",
+      "rate": 0,
+      "intended": "good morning",
+      "voice": "Microsoft David Desktop",
+      "category": "unrelated",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\negative-040.wav"
+    },
+    {
+      "culture": "",
+      "rate": 0,
+      "intended": "",
+      "voice": "none",
+      "category": "silence",
+      "file": "C:\\Users\\Elias GM\\Avatar-Elias-Fork-SE699\\docs\\evaluation\\results\\synthetic-voice-00\\audio\\silence.wav"
+    }
+  ]
+}
