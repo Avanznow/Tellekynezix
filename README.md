@@ -37,7 +37,7 @@
   <a href="https://github.com/3C-SCSU/Avatar">
     <img src="https://avatars.githubusercontent.com/u/114175379?v=4" alt="Logo" width="80" height="80">
   </a>
-  <h1 align="center">Avatar</h1>
+  <h1 align="center">Tellekynezix</h1>
 
 
 
@@ -162,7 +162,7 @@ TODO: Update this section with a walkthrough on sparse checkout
 -->
  Clone the repo  (use sparse checkout if only wanting to run the client app for live demos)
    ```sh
-   git clone https://github.com/3C-SCSU/Avatar.git
+   git clone https://github.com/Avanznow/Tellekynezix.git
    ```
 
 #### Updating your local Avatar
@@ -193,7 +193,7 @@ git remote -v
 
 If you haven't added the upstream repository, you can add it with:<br>
 ```sh
-git remote add upstream https://github.com/3C-SCSU/Avatar
+git remote add upstream https://github.com/Avanznow/Tellekynezix
 ```
 
 Fetch the changes from the upstream repository:<br>
