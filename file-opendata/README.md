@@ -1,20 +1,34 @@
-This Python script automates data augmentation for a Brain-Computer Interface (BCI) dataset located in the `brainwaves/` directory. It increases the dataset size by 60% through controlled file replication across 6 specific thought categories: forward, backward, land, takeoff, right, and left. The tool ensures balanced augmentation, anonymization via shuffling, and detailed reporting.
+# 🧠 BCI Dataset Augmentation Tool (`opendata.py`)
 
-## Features
+> Automated data augmentation pipeline for Brain-Computer Interface (BCI) datasets in `brainwaves/` — scaling dataset volume by **60%** with balanced class replication, anonymization via renaming and shuffling, and detailed execution metrics.
 
-- **Data Sanitization**: Renames all CSV files to sequential numbers (1.csv, 2.csv, etc.) across categories for anonymization.
-- **Balanced Replication**: Randomly replicates files evenly, 50 at a time per category, tracking usage to avoid duplicates until originals are exhausted.
-- **Size Monitoring**: Tracks copied files until a 60% increase in total dataset size is achieved.
-- **File Organization**: Uses temporary directories for staging, then integrates copies into original category folders.
-- **Final Shuffling**: Renames all files to `renamed_1.csv`, `renamed_2.csv`, etc., and shuffles order for additional anonymization.
-- **Reporting**: Outputs final dataset size (in GB), replicated files per category, and total file count.
+---
 
-## Usage
+## ✨ Features
 
-1. Place the script (`opendata.py`) in `Avatar/file-opendata/`.
-2. Ensure the `brainwaves/` directory contains subdirectories like `brainwave_rawdata_spring2024/` with category folders (forward, backward, etc.) holding `.csv` files.
-3. Run: `python opendata.py`
-4. Review console output for completion stats.
+| Capability | Description |
+| :--- | :--- |
+| **Data Sanitization** | Sequentially renames `.csv` files (such as `1.csv`, `2.csv`) across categories to sanitize identifiers. |
+| **Balanced Replication** | Replicates files evenly in batches of **50** per category while tracking usage to avoid premature duplicates before original files are exhausted. |
+| **Size Monitoring** | Monitors replicated volume until a **60% increase** over the original dataset size is reached. |
+| **Staging & Integration** | Stages files in temporary directories and merges replicated data back into target category folders. |
+| **Final Shuffling** | Renames files to a shuffled sequence (such as `renamed_1.csv`, `renamed_2.csv`) for extra ordering anonymization. |
+| **Detailed Reporting** | Outputs final dataset size (in GB), replicated file counts per category, and total file count. |
+
+**Target categories:** `forward` · `backward` · `land` · `takeoff` · `right` · `left`
+
+---
+
+## 🚀 Usage
+
+1. Place `opendata.py` inside `Avatar/file-opendata/`.
+2. Make sure `brainwaves/` contains session/semester folders (for example, `brainwave_rawdata_spring2024/`) with category subfolders (`forward`, `backward`, `land`, `takeoff`, `right`, `left`) holding `.csv` files.
+3. Run the script:
+
+   ```bash
+   python opendata.py
+   
+5. Review console output for completion stats.
 
 The script processes ~4000 original files (~2.2GB compressed) to reach ~3GB total.
 
