@@ -45,7 +45,7 @@
     Brainwave Machine Learning for drones and robots. Moving the world with your mind. 
     <br />
     <br />
-    <a href="https://github.com/3C-SCSU/Avatar/tree/main/BCI"><strong>BCI News »</strong></a>
+    <a href="https://github.com/Avanznow/Tellekynezix/tree/main/BCI"><strong>BCI News »</strong></a>
     <br />
     <br />
     <a href="https://www.youtube.com/@3CSCSU"><strong>Videos »</strong></a>
