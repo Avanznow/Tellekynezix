@@ -379,7 +379,7 @@ Discord: https://discord.gg/mxbQ7HpPjq
 
 YouTube: https://www.youtube.com/@3CSCSU
 
-Project Link: [https://github.com/3C-SCSU/Avatar](https://github.com/3C-SCSU/Avatar)
+Project Link: [https://github.com/Avanznow/Tellekynezix](https://github.com/Avanznow/Tellekynezix)
 
 Cloud Computing Club: [Huskies-Connect](https://huskiesconnect.stcloudstate.edu/organization/3c)
 
