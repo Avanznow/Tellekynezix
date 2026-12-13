@@ -137,6 +137,8 @@ There several components to the software. The *server* directory handles operati
 
 <a href="https://shop.openbci.com/products/ultracortex-mark-iv" > OpenBCI Headset </a> with <a href="https://shop.openbci.com/products/cyton-daisy-biosensing-boards-16-channel" > Cyton 16 Channel board </a>
 
+<a href="https://neurosity.co" > Neurosity Headset </a>
+
 <a href = "https://www.amazon.com/DJI-CP-TL-00000026-02-Tello-EDU/dp/B07TZG2NNT?ref_=ast_sto_dp" > DJI Tello Edu Drone </a> 
 
 
