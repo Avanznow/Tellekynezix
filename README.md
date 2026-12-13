@@ -390,7 +390,7 @@ Cloud Computing Club: [Huskies-Connect](https://huskiesconnect.stcloudstate.edu/
 <!-- ACKNOWLEDGMENTS -->
 ## Acknowledgments
 
-* []() Dr. A. Cavalcanti - Faculty Advisor for #3C-SCSU
+* []() [Dr. Adriano Cavalcanti](https://www.adrianocavalcanti.org)- Faculty Advisor for #3C-SCSU
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
