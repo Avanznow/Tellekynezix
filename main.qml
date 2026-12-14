@@ -8,8 +8,10 @@ import Qt.labs.platform
 
 ApplicationWindow {
     visible: true
-    width: 1200
+    width: 1400
     height: 800
+    minimumWidth: 1100
+    minimumHeight: 700
     title: "Tellekynezix - BCI"
 
     ListModel { id: imageModel }
