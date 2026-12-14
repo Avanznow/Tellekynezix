@@ -140,6 +140,9 @@ class BrainwavesBackend(QObject):
         self.current_dataset = "refresh"  # Default dataset to display
         self.connected = False
         self.drone_lock = threading.RLock()  # <-- reentrant lock avoids deadlock
+        # LightGBM decoder (prediction-gradient-boosting/lightgbm_inference.py): loaded on first use
+        self.lightgbm_decoder = None
+        self._lightgbm_lock = threading.Lock()
 
         # This timer instance will fire off the parameterized method each timer fire
         self.hover_timer = QTimer()
@@ -265,6 +268,8 @@ class BrainwavesBackend(QObject):
                 prediction = self.run_gaussiannb_pytorch()
             else:
                 prediction = self.run_gaussiannb_tensorflow()
+        elif self.current_model == "LightGBM":
+            prediction = self.run_lightgbm()        # one gradient-boosting model for every participant; no framework choice
         else:  # Deep Learning
             if self.current_framework == "PyTorch":
                 prediction = self.run_deep_learning_pytorch()
@@ -344,6 +349,71 @@ class BrainwavesBackend(QObject):
             print(f"Error with PyTorch Deep Learning: {e}")
             return "Error"
     
+    # ---- LightGBM: one gradient-boosting model for every participant (prediction-gradient-boosting/lightgbm_train.ipynb) ----
+    def _lightgbm_decoder(self):
+        """Load the LightGBM decoder once: the booster the notebook saved in prediction-gradient-boosting/output plus the
+        notebook's filtering, screening and 352 band-power features (lightgbm_inference.py)."""
+        with self._lightgbm_lock:
+            if self.lightgbm_decoder is None:
+                lgbm_dir = Path(__file__).resolve().parent / "prediction-gradient-boosting"
+                if str(lgbm_dir) not in sys.path:
+                    sys.path.insert(0, str(lgbm_dir))
+                from lightgbm_inference import LightGBMDecoder
+                decoder = LightGBMDecoder()
+                self.lightgbm_decoder = decoder
+                self.logMessage.emit(f"LightGBM decoder loaded: {decoder.n_features} features, {decoder.booster.num_trees()} trees, "
+                                     f"vote over {decoder.context_windows} windows of 2 s per capture")
+            return self.lightgbm_decoder
+
+    def run_lightgbm(self):
+        """One 4 s capture from the 16-channel OpenBCI board per press, decoded the way lightgbm_train.ipynb does: band-passed,
+        cut into three 2 s windows one second apart, each window screened (an electrode pop above 300 uV or a flat line
+        drops it), featurised and voted. Returns the command label, or "Error" with the reason in the console."""
+        import numpy as np
+        try:
+            decoder = self._lightgbm_decoder()
+        except Exception as e:
+            self.logMessage.emit(f"LightGBM decoder unavailable: {e}")
+            return "Error"
+        if self.current_bci_source == "neurosity":
+            self.logMessage.emit("LightGBM needs the 16-channel OpenBCI Cyton + Daisy board; Neurosity is not supported")
+            return "Error"
+        synthetic = self.current_data_mode == "synthetic"
+        board_id = BoardIds.SYNTHETIC_BOARD.value if synthetic else BoardIds.CYTON_DAISY_BOARD.value
+        try:
+            processor = BrainFlowDataProcessor(board_id=board_id, sample_time=int(decoder.capture_seconds) + 1)
+            processor.capture_data()
+            raw = processor.extract_eeg_data().to_numpy(dtype=float).T        # (channels, samples) in uV
+        except Exception as e:
+            self.logMessage.emit(f"LightGBM capture failed: {e}")
+            return "Error"
+        if synthetic:
+            # the synthetic board runs at 250 Hz around a large offset: decimate to the model's 125 Hz and scale the
+            # swing into the range the screen admits, so the route can be exercised without a headset
+            raw = raw[:, ::2]
+            ac = raw - raw.mean(axis=1, keepdims=True)
+            peak = float(np.abs(ac).max())
+            raw = ac * min(1.0, 250.0 / peak) if peak > 0 else ac
+        if raw.shape[0] != decoder.n_channels:
+            self.logMessage.emit(f"LightGBM expects {decoder.n_channels} EEG channels, the board gave {raw.shape[0]}")
+            return "Error"
+        n = decoder.capture_samples
+        if raw.shape[1] < n:
+            self.logMessage.emit(f"LightGBM: insufficient samples for the {decoder.context_windows}-window vote "
+                                 f"({raw.shape[1]} < {n})")
+            return "Error"
+        try:
+            decoder.decode(raw[:, -n:])
+        except ValueError as e:
+            self.logMessage.emit(f"LightGBM: no usable window in this capture ({e})")
+            return "Error"
+        decision = decoder.last_decision
+        label = "land" if decision["label"] == "landing" else decision["label"]
+        probs = ", ".join(f"{k} {v:.2f}" for k, v in decision["probabilities"].items())
+        self.logMessage.emit(f"LightGBM: {label} (confidence {decision['confidence']:.2f}, "
+                             f"{decision['windows_used']}/{decision['windows_total']} windows usable; {probs})")
+        return label
+
     def get_brainwave_data(self):
         if self.current_bci_source == 'neurosity':
             # print ("get_brainwave_data bug")
